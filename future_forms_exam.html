@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Future Forms Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk:#eef2f7; --grid:#dce4ee; --sheet:#ffffff;
+    --ink:#16233b; --muted:#59687f; --rule:#cdd7e3;
+    --hl:#ffe46b; --hl-edge:#e6b800;
+    --teal:#1f8a9e; --amber:#d9822b;
+    --ok:#2b9468; --ok-soft:#e3f4ec; --bad:#d04545; --bad-soft:#fae8e8;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    font-family:'Sora',sans-serif; color:var(--ink);
+    background-color:var(--desk);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:22px 22px;
+    min-height:100vh; padding:18px 12px 56px;
+  }
+  button:focus-visible, input:focus-visible {
+    outline:3px solid var(--teal); outline-offset:2px;
+  }
+
+  .sheet { max-width:720px; margin:0 auto; background:var(--sheet); border:1px solid var(--rule); border-radius:6px; padding:24px 20px 28px; }
+  .masthead h1 { font-family:'Newsreader',serif; font-size:1.7rem; font-weight:600; line-height:1.2; }
+  .masthead p { font-size:.8rem; color:var(--muted); margin-top:6px; line-height:1.5; }
+
+  .steps { display:flex; align-items:center; margin:18px 0 22px; }
+  .step { display:flex; align-items:center; gap:6px; font-size:.68rem; font-weight:600; color:var(--muted); }
+  .step-dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--rule); display:flex; align-items:center; justify-content:center; font-size:.6rem; font-weight:700; background:#fff; flex-shrink:0; }
+  .step.active { color:var(--ink); }
+  .step.active .step-dot { border-color:var(--ink); background:var(--hl); color:var(--ink); }
+  .step.done { color:var(--ok); }
+  .step.done .step-dot { border-color:var(--ok); background:var(--ok); color:#fff; }
+  .step-line { flex:1; height:2px; background:var(--rule); margin:0 8px; min-width:10px; }
+
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  .h2 { font-family:'Newsreader',serif; font-size:1.15rem; font-weight:600; margin:22px 0 10px; }
+  .h2:first-child { margin-top:0; }
+  .instr { border-left:4px solid var(--hl-edge); background:#fffbe6; padding:12px 14px; font-size:.8rem; line-height:1.7; margin-bottom:14px; }
+  .note { font-size:.74rem; color:var(--muted); line-height:1.6; margin:10px 0 0; }
+
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:.72rem; font-weight:600; color:var(--muted); margin-bottom:5px; }
+  .field input { width:100%; background:#fff; border:1.5px solid var(--rule); border-radius:6px; padding:11px 13px; color:var(--ink); font-family:'Sora',sans-serif; font-size:.9rem; -webkit-appearance:none; }
+  .field input:focus { border-color:var(--teal); }
+
+  .btn { width:100%; padding:14px; border:none; border-radius:8px; font-family:'Sora',sans-serif; font-size:.88rem; font-weight:600; cursor:pointer; }
+  .btn-primary { background:var(--ink); color:#fff; }
+  .btn-primary:hover { background:#0e1828; }
+  .btn-primary:disabled { opacity:.35; cursor:not-allowed; }
+
+  /* Dialogues */
+  .sec { font-family:'Newsreader',serif; font-size:1.15rem; font-weight:600; margin:26px 0 0; padding-bottom:6px; border-bottom:2px solid var(--ink); }
+  .dlg { padding:16px 0 6px; border-bottom:1px solid var(--rule); }
+  .dlg h3 { font-family:'Newsreader',serif; font-size:1.05rem; font-weight:600; line-height:1.3; }
+  .topic { font-size:.74rem; color:var(--muted); font-style:italic; margin-top:2px; }
+  .dinstr { font-size:.8rem; line-height:1.6; margin:8px 0 10px; }
+  .line { display:flex; gap:10px; padding:5px 0; align-items:flex-start; }
+  .who { min-width:4.9rem; padding:3px 9px; border-radius:999px; text-align:center; font-size:.7rem; font-weight:700; flex-shrink:0; margin-top:6px; line-height:1.4; }
+  .who.a { border:2px solid var(--teal); color:var(--teal); background:#e9f6f8; }
+  .who.b { border:2px solid var(--amber); color:var(--amber); background:#fdf1e3; }
+  .line p { font-size:.9rem; line-height:2.35; min-width:0; overflow-wrap:anywhere; }
+  .fld { display:inline-block; white-space:nowrap; }
+  .num { font-size:.6rem; font-weight:700; color:var(--muted); margin-right:3px; vertical-align:.6em; }
+  .blank input { width:min(17rem, calc(100vw - 9.5rem)); background:#fff; border:1.5px solid var(--rule); border-radius:6px; padding:4px 9px; color:var(--ink); font-family:'Sora',sans-serif; font-size:.88rem; -webkit-appearance:none; min-width:0; }
+  .blank input:focus { border-color:var(--teal); }
+  .hint { font-size:.74rem; color:var(--muted); }
+  #warn { font-size:.8rem; font-weight:600; color:var(--bad); margin-top:10px; min-height:1.2em; }
+
+  /* Score */
+  .score-big { font-family:'Newsreader',serif; font-size:3.4rem; font-weight:600; line-height:1; }
+  .score-sub { font-size:.82rem; color:var(--muted); margin:6px 0 18px; }
+  .score-row { display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid var(--rule); font-size:.9rem; }
+  .score-row:last-of-type { border-bottom:1px solid var(--rule); }
+  #sheetStatus { font-size:.74rem; color:var(--muted); padding:14px 0 0; }
+
+  @media (max-width:480px) { .sheet { padding:20px 14px 24px; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <h1>Future Forms Test</h1>
+    <p>Complete the dialogues with the correct future forms.</p>
+  </header>
+
+  <div class="steps" id="stepBar">
+    <div class="step active" id="s1"><div class="step-dot">1</div><span>Setup</span></div><div class="step-line"></div>
+    <div class="step" id="s2"><div class="step-dot">2</div><span>Test</span></div><div class="step-line"></div>
+    <div class="step" id="s3"><div class="step-dot">3</div><span>Done</span></div>
+  </div>
+
+  <!-- Screen 1: Setup -->
+  <div class="screen active" id="screen1">
+    <h2 class="h2">Your details</h2>
+    <div class="field"><label for="studentNumber">Student number</label><input type="text" id="studentNumber" placeholder="e.g. 24B001"></div>
+    <div class="field"><label for="studentName">Name (romaji)</label><input type="text" id="studentName" placeholder="e.g. Tanaka Yuki"></div>
+    <button class="btn btn-primary" id="btnNext1" onclick="goTo(2)" disabled style="margin-top:22px;">Start</button>
+  </div>
+
+  <!-- Screen 2: Test -->
+  <div class="screen" id="screen2">
+    <div class="instr">
+      Write the whole verb phrase in each blank, for example <em>is going to study</em>, <em>will help</em>, or <em>might not come</em>.
+      Small spelling mistakes are OK. Word order, tense, and verb form must be correct. Short forms such as <em>I'm</em>, <em>isn't</em>, <em>I'll</em> and <em>won't</em> are fine.
+    </div>
+    <div id="dialogues"></div>
+    <button class="btn btn-primary" id="btnSubmit" style="margin-top:22px;">Submit answers</button>
+    <p id="warn" role="alert"></p>
+  </div>
+
+  <!-- Screen 3: Done -->
+  <div class="screen" id="screen3">
+    <h2 class="h2">Submitted</h2>
+    <p id="doneMsg" style="font-size:.9rem; line-height:1.6;"></p>
+    <div id="scoreBox" hidden>
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-sub" id="scoreSub"></div>
+      <div id="scoreRows"></div>
+    </div>
+    <div id="sheetStatus"></div>
+  </div>
+
+</div>
+
+<script>
+// ── Settings ──────────────────────────────────────────────────
+const SHEET_URL  = "https://script.google.com/macros/s/AKfycby9nzAFFcSXMjp2QJH5g-LWWAt7A5AM9q9GLgmyF1w9ODEZcsRPgdHATDarO1Txy8scig/exec";   // Google Apps Script web app URL
+const SHOW_SCORE = false;              // true = students see their score on the last screen
+const STORE_KEY  = "future_forms_exam_v1";
+
+/* ---------- Test content ----------
+   Each line: [speaker, text with {} for each blank, ...blanks]
+   Each blank: [hint shown in brackets, correct answer, optional list of other accepted answers] */
+const DATA = [
+  { heading: 'Section 1: Controlled Dialogues', dialogues: [
+    { key: 'd1', names: { A: 'Kenji', B: 'Satomi' }, short: 'Dialogue 1', title: 'Dialogue 1 – Plans (be going to)',
+      topic: 'Topic: A roommate’s study abroad plans',
+      instr: 'Complete the dialogue using the correct form of be going to and the verb in brackets.',
+      lines: [
+        ['A', 'My roommate Aya {} in Canada next year.', ['study', 'is going to study']],
+        ['B', 'Wow! Where {}?', ['she / live', 'is she going to live']],
+        ['A', 'She {} with a host family in Vancouver.', ['stay', 'is going to stay']],
+        ['B', '{} classes at a university?', ['she / take', 'is she going to take']],
+        ['A', 'Yes, but she {} many classes at first. English is her priority.', ['not / take', 'is not going to take']],
+        ['B', 'That sounds smart. What {} while she’s away?', ['you / do', 'are you going to do']],
+        ['A', 'I {} for the TOEIC, so I {} this summer. But my sister and I {} Aya in August. We {} long, only a week.',
+          ['study', 'am going to study'], ['not / work', 'am not going to work'], ['visit', 'are going to visit'], ['not / stay', 'are not going to stay']],
+        ['B', 'Lucky you! {} too?', ['your parents / come', 'are your parents going to come']],
+        ['A', 'No, they {}. They’re too busy.', ['not / come', 'are not going to come']]
+      ] },
+    { key: 'd2', names: { A: 'Chihiro', B: 'Daiki' }, short: 'Dialogue 2', title: 'Dialogue 2 – Offers, Promises and Possibilities (will / won’t / might / might not)',
+      topic: 'Topic: A surprise birthday party',
+      instr: 'Complete the dialogue using will / won’t / might / might not and the verb in brackets. Decide which form fits.',
+      lines: [
+        ['A', 'Ken’s birthday is next Saturday. I want to have a surprise party for him.'],
+        ['B', 'What a great idea! I {} you.', ['help', 'will help']],
+        ['A', 'Thanks! {} surprised, do you think?', ['he / be', 'will he be', ['is he going to be']]],
+        ['B', 'Yes, I’m sure he {} it! How many people {}?', ['love', 'will love', ['is going to love']], ['come', 'will come']],
+        ['A', 'About ten. Mari {} for sure. She promised! But Taro isn’t sure. He {}, or he {}. It depends on his work schedule.',
+          ['come', 'will come'], ['come', 'might come'], ['not / come', 'might not come']],
+        ['B', 'OK. Where {} the party?', ['we / have', 'will we have']],
+        ['A', 'At my apartment. Oh no, we need a cake! I {} the bakery right now.', ['call', 'will call']],
+        ['B', 'Good idea. And don’t worry, I {} Ken. I promise!', ['not / tell', 'will not tell']],
+        ['A', 'Great! Then he {} anything.', ['not / know', 'will not know', ['is not going to know']]]
+      ] }
+  ] },
+  { heading: 'Section 2: Mixed Dialogue', dialogues: [
+    { key: 'm', names: { A: 'Haruka', B: 'Sota' }, short: 'Mixed dialogue', title: 'Mixed Dialogue – Planning a Spring Break Trip',
+      topic: 'Topic: A trip to Okinawa',
+      instr: 'Complete the dialogue with the correct form of the verb in brackets. You must decide whether to use be going to / not going to, will / won’t, or might / might not.',
+      lines: [
+        ['A', 'I heard you made a plan for spring break. Where {}?', ['you / go', 'are you going to go']],
+        ['B', 'My friends and I {} to Okinawa. We already bought our tickets!', ['fly', 'are going to fly']],
+        ['A', 'Wow! How long {} there?', ['you / stay', 'are you going to stay']],
+        ['B', 'Five days. We also have a plan for getting around.'],
+        ['A', '{} a car?', ['you / rent', 'are you going to rent']],
+        ['B', 'Yes! Ren reserved one yesterday, so he {} us around. We {} the bus.',
+          ['drive', 'is going to drive'], ['not / take', 'are not going to take']],
+        ['A', 'Nice! What {} there?', ['you / do', 'are you going to do']],
+        ['B', 'We {} at the beach, and Ren {} scuba diving. He already booked a lesson!',
+          ['swim', 'are going to swim'], ['try', 'is going to try']],
+        ['A', 'How’s the weather there in March?'],
+        ['B', 'Usually warm, but the forecast isn’t clear. It {} on the second day, and it {} very warm. Nobody knows!',
+          ['rain', 'might rain'], ['not / be', 'might not be']],
+        ['A', 'Oh, I have an idea! I {} you my waterproof camera.', ['lend', 'will lend']],
+        ['B', 'Really? Thank you! {} me how to use it, please?', ['you / show', 'will you show']],
+        ['A', 'Of course! It’s easy. I’m sure you {} amazing photos.', ['take', 'will take', ['are going to take']]],
+        ['B', 'I promise I {} it! And I think Ren {} the underwater photos, but he {} the cold water.',
+          ['not / lose', 'will not lose'],
+          ['love', 'will love', ['is going to love']],
+          ['not / like', 'will not like', ['is not going to like']]]
+      ] }
+  ] }
+];
+
+/* ---------- Grading ----------
+   Spelling is forgiving; word order, tense and verb form are not.
+   A word counts as a spelling slip only if it is one edit from the target, starts with the same letter,
+   and is not a wrong grammatical form of the same verb (so "loves", "came", "lent" are never forgiven). */
+const SUBJ = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'your']);
+const WRONG = {
+  study: ['studies', 'studied', 'studying'], live: ['lives', 'lived', 'living'], stay: ['stays', 'stayed', 'staying'],
+  take: ['takes', 'took', 'taken', 'taking'], 'do': ['does', 'did', 'done', 'doing'], visit: ['visits', 'visited', 'visiting'],
+  come: ['comes', 'came', 'coming'], help: ['helps', 'helped', 'helping'], be: ['is', 'am', 'are', 'was', 'were', 'been', 'being'],
+  love: ['loves', 'loved', 'loving'], have: ['has', 'had', 'having'], call: ['calls', 'called', 'calling'],
+  tell: ['tells', 'told', 'telling'], know: ['knows', 'knew', 'known', 'knowing'], fly: ['flies', 'flew', 'flown', 'flying'],
+  rent: ['rents', 'rented', 'renting'], drive: ['drives', 'drove', 'driven', 'driving'], swim: ['swims', 'swam', 'swum', 'swimming'],
+  'try': ['tries', 'tried', 'trying'], rain: ['rains', 'rained', 'raining'], lend: ['lends', 'lent', 'lending'],
+  show: ['shows', 'showed', 'shown', 'showing'], lose: ['loses', 'lost', 'losing'], like: ['likes', 'liked', 'liking'],
+  work: ['works', 'worked', 'working'], go: ['goes', 'went', 'gone', 'going'],
+  going: ['go', 'goes', 'gone', 'gonna'], might: ['may', 'must', 'mite'], will: ['would']
+};
+const AUX_BLOCK = new Set(['well', 'wall', 'wild', 'go', 'gone', 'goes', 'may', 'must', 'would']);
+const FUZZ = new Set(['going', 'might', 'will']);
+
+function norm(s) {
+  return String(s).normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/'/g, '')
+    .replace(/[.,!?;:"()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function osa(a, b) {
+  const m = a.length, n = b.length, d = [];
+  for (let i = 0; i <= m; i++) { d[i] = []; d[i][0] = i; }
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const c = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[m][n];
+}
+function fuzzy(ts, te, aux) {
+  if (ts === te) return true;
+  if (te.length < 4 || ts[0] !== te[0]) return false;
+  if (aux && AUX_BLOCK.has(ts)) return false;
+  const d = osa(ts, te);
+  if (d > 1) return false;
+  const wf = WRONG[te] || [];
+  for (let i = 0; i < wf.length; i++) if (osa(ts, wf[i]) <= d) return false;
+  return true;
+}
+function variants(canon) {
+  const s = norm(canon), out = [s], t2 = s.split(' ')[1];
+  if (SUBJ.has(t2)) return out;
+  const rules = [[/^am not /, ['m not ']], [/^is not /, ['isnt ', 's not ']], [/^are not /, ['arent ', 're not ']],
+    [/^will not /, ['wont ']], [/^am /, ['m ']], [/^is going/, ['s going']], [/^are going/, ['re going']], [/^will /, ['ll ']]];
+  for (const [re, reps] of rules) {
+    if (re.test(s)) { reps.forEach(r => out.push(s.replace(re, r))); break; }
+  }
+  return out;
+}
+function cmp(st, et) {
+  if (st.length !== et.length) return false;
+  for (let i = 0; i < et.length; i++) {
+    const s = st[i], e = et[i];
+    if (s === e) continue;
+    const last = i === et.length - 1;
+    if (last || FUZZ.has(e)) { if (!fuzzy(s, e, !last)) return false; continue; }
+    if (e.length >= 5 && s.length === e.length && osa(s, e) <= 1) continue;
+    return false;
+  }
+  return true;
+}
+function stripSubj(s, prevRaw) {
+  const p = norm(prevRaw);
+  if (!p || s.indexOf(p) !== 0) return s;
+  const rest = s.slice(p.length);
+  if (/^[\s']/.test(rest)) return rest.replace(/^\s+/, '');
+  if (SUBJ.has(p)) {
+    const m = rest.match(/^(m|ll|s|re|ve)(?=\s|$)/);
+    if (m && !(p === 'we' && m[1] === 're')) return rest;
+  }
+  return s;
+}
+function grade(b, raw) {
+  const pre = String(raw).normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").trim();
+  const s = norm(stripSubj(pre, b.prev));
+  if (!s) return false;
+  const st = s.split(' ');
+  for (const canon of b.canons) {
+    for (const v of variants(canon)) if (cmp(st, v.split(' '))) return true;
+  }
+  return false;
+}
+
+/* ---------- Build the test ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const blanks = [], dlgs = [];
+let n = 0;
+const root = document.getElementById('dialogues');
+DATA.forEach(sec => {
+  root.appendChild(el('h2', 'sec', sec.heading));
+  sec.dialogues.forEach(d => {
+    const card = el('section', 'dlg');
+    card.appendChild(el('h3', null, d.title));
+    card.appendChild(el('p', 'topic', d.topic));
+    card.appendChild(el('p', 'dinstr', 'Instructions: ' + d.instr));
+    dlgs.push(d);
+    d.lines.forEach(ln => {
+      const who = ln[0], text = ln[1], defs = ln.slice(2);
+      const row = el('div', 'line'), badge = el('span', 'who ' + who.toLowerCase(), d.names[who]);
+      const p = el('p');
+      text.split('{}').forEach((seg, i) => {
+        p.appendChild(document.createTextNode(seg));
+        if (i < defs.length) {
+          const def = defs[i], word = seg.trim().split(/\s+/).pop() || '';
+          n++;
+          const wrap = el('span', 'blank'), fld = el('span', 'fld'), num = el('span', 'num', String(n)), inp = document.createElement('input');
+          inp.type = 'text'; inp.id = 'b' + n; inp.autocomplete = 'off'; inp.spellcheck = false;
+          inp.setAttribute('autocapitalize', 'none'); inp.setAttribute('autocorrect', 'off');
+          inp.setAttribute('enterkeyhint', 'next');
+          inp.setAttribute('aria-label', 'Blank ' + n + ', verb: ' + def[0]);
+          fld.appendChild(num); fld.appendChild(inp); wrap.appendChild(fld);
+          wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(el('span', 'hint', '(' + def[0] + ')'));
+          p.appendChild(wrap);
+          blanks.push({ n, dkey: d.key, inp, prev: word, canons: [def[1]].concat(def[2] || []) });
+        }
+      });
+      row.appendChild(badge); row.appendChild(p);
+      card.appendChild(row);
+    });
+    root.appendChild(card);
+  });
+});
+
+/* ---------- Screens, saved progress ---------- */
+let currentScreen = 1, startedAt = null, warned = false, submitted = false;
+const $ = id => document.getElementById(id);
+
+function updateSteps(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = $('s' + i);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+    el.querySelector('.step-dot').textContent = i < n ? '✓' : i;
+  }
+}
+function goTo(n) {
+  if (n === 2 && !startedAt) startedAt = Date.now();
+  currentScreen = n;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('screen' + n).classList.add('active');
+  updateSteps(n);
+  window.scrollTo(0, 0);
+  saveState();
+}
+function checkReady() {
+  $('btnNext1').disabled = !($('studentName').value.trim() && $('studentNumber').value.trim());
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      screen: currentScreen, num: $('studentNumber').value, name: $('studentName').value,
+      started: startedAt, answers: blanks.map(b => b.inp.value)
+    }));
+  } catch (e) {}
+}
+function clearState() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+$('studentName').addEventListener('input', () => { checkReady(); saveState(); });
+$('studentNumber').addEventListener('input', () => { checkReady(); saveState(); });
+blanks.forEach((b, i) => {
+  b.inp.addEventListener('input', () => { warned = false; $('warn').textContent = ''; saveState(); });
+  b.inp.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    (blanks[i + 1] ? blanks[i + 1].inp : $('btnSubmit')).focus();
+  });
+});
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  if (saved) {
+    $('studentNumber').value = saved.num || ''; $('studentName').value = saved.name || '';
+    (saved.answers || []).forEach((v, i) => { if (blanks[i]) blanks[i].inp.value = v; });
+    if (saved.started) startedAt = saved.started;
+    checkReady();
+    if (saved.screen === 2 && saved.num && saved.name) goTo(2);
+  }
+} catch (e) {}
+
+/* ---------- Submit ---------- */
+const pad = x => (x < 10 ? '0' : '') + x;
+
+$('btnSubmit').addEventListener('click', () => {
+  if (submitted) return;
+  submitted = true; $('btnSubmit').disabled = true;
+
+  const tally = {}, detail = [];
+  let correct = 0;
+  blanks.forEach(b => {
+    const raw = b.inp.value.trim(), ok = grade(b, raw);
+    tally[b.dkey] = tally[b.dkey] || { ok: 0, all: 0 };
+    tally[b.dkey].all++;
+    if (ok) { tally[b.dkey].ok++; correct++; }
+    detail.push(b.n + ': ' + (raw || '-') + ' (' + (ok ? 'correct' : 'wrong') + ')');
+  });
+  const total = blanks.length, pct = Math.round(correct / total * 100);
+  const secs = startedAt ? Math.round((Date.now() - startedAt) / 1000) : 0;
+  const parts = dlgs.map(d => tally[d.key].ok + '/' + tally[d.key].all);
+  const name = $('studentName').value.trim(), num = $('studentNumber').value.trim();
+
+  $('doneMsg').textContent = 'Thank you, ' + name + '. Your answers have been recorded.';
+  if (SHOW_SCORE) {
+    $('scoreBox').hidden = false;
+    $('scoreBig').textContent = correct + ' / ' + total;
+    $('scoreSub').textContent = pct + '%';
+    $('scoreRows').innerHTML = '';
+    dlgs.forEach((d, i) => {
+      const r = el('div', 'score-row');
+      r.appendChild(el('span', null, d.short)); r.appendChild(el('b', null, parts[i]));
+      $('scoreRows').appendChild(r);
+    });
+  }
+  goTo(3);
+  clearState();
+  logToSheets({
+    studentNumber: num, studentName: name,
+    score: correct + '/' + total, percent: pct,
+    part1: parts[0], part2: parts[1], part3: parts[2],
+    time: pad(Math.floor(secs / 60)) + ':' + pad(secs % 60),
+    response: detail.join(' | ')
+  });
+});
+
+// ── Google Sheets ─────────────────────────────────────────────
+function logToSheets(data) {
+  const status = $('sheetStatus');
+  if (!SHEET_URL || SHEET_URL === 'PASTE_URL_HERE') { status.textContent = 'No gradebook link is set, so your answers were not saved.'; return; }
+  status.textContent = 'Saving to the gradebook...';
+  const form = document.createElement('form');
+  form.method = 'POST'; form.action = SHEET_URL; form.target = 'hidden_iframe'; form.style.display = 'none';
+  const input = document.createElement('input'); input.type = 'hidden'; input.name = 'data'; input.value = JSON.stringify(data); form.appendChild(input);
+  const iframe = document.createElement('iframe'); iframe.name = 'hidden_iframe'; iframe.style.display = 'none';
+  iframe.onload = () => { status.textContent = 'Saved to the gradebook.'; };
+  document.body.appendChild(iframe); document.body.appendChild(form); form.submit();
+  setTimeout(() => { if (status.textContent.indexOf('Saving') === 0) status.textContent = 'Saved to the gradebook.'; }, 4000);
+}
+</script>
+</body>
+</html>
