@@ -226,8 +226,8 @@ const AUX_BLOCK = new Set(['well', 'wall', 'wild', 'go', 'gone', 'goes', 'may', 
 const FUZZ = new Set(['going', 'might', 'will']);
 
 function norm(s) {
-  return String(s).normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/'/g, '')
-    .replace(/[.,!?;:"()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(s).normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s*'\s*/g, '')
+    .replace(/[.,!?;:"()\[\]\-]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function osa(a, b) {
   const m = a.length, n = b.length, d = [];
@@ -267,7 +267,9 @@ function cmp(st, et) {
     if (s === e) continue;
     const last = i === et.length - 1;
     if (last || FUZZ.has(e)) { if (!fuzzy(s, e, !last)) return false; continue; }
-    if (e.length >= 5 && s.length === e.length && osa(s, e) <= 1) continue;
+    if (e.length >= 5 && osa(s, e) <= 1) continue;
+    if (e === 'to' && s === 'too') continue;
+    if (SUBJ.has(e) && e.length >= 3 && s[0] === e[0] && !SUBJ.has(s) && osa(s, e) <= 1) continue;
     return false;
   }
   return true;
@@ -289,7 +291,12 @@ function grade(b, raw) {
   if (!s) return false;
   const st = s.split(' ');
   for (const canon of b.canons) {
-    for (const v of variants(canon)) if (cmp(st, v.split(' '))) return true;
+    for (const v of variants(canon)) if (cmp(st, v.split(' ')) || s.replace(/ /g, '') === v.replace(/ /g, '')) return true;
+    const cw = norm(canon).split(' ');
+    if (b.wh && SUBJ.has(cw[1])) {
+      const sh = { is: 's', are: 're', will: 'll' }[cw[0]];
+      if (sh && cmp(st, [sh].concat(cw.slice(1)))) return true;
+    }
   }
   return false;
 }
@@ -329,7 +336,7 @@ DATA.forEach(sec => {
           fld.appendChild(num); fld.appendChild(inp); wrap.appendChild(fld);
           wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(el('span', 'hint', '(' + def[0] + ')'));
           p.appendChild(wrap);
-          blanks.push({ n, dkey: d.key, inp, prev: word, canons: [def[1]].concat(def[2] || []) });
+          blanks.push({ n, dkey: d.key, inp, prev: word, wh: /\b(where|what|how|who|when|why)\b[^.?!]*$/i.test(seg), canons: [def[1]].concat(def[2] || []) });
         }
       });
       row.appendChild(badge); row.appendChild(p);
