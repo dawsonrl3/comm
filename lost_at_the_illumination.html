@@ -154,11 +154,11 @@
     <div class="rule">
       <p>First conditional: a possible future</p>
       <p class="ex">If + present, … <b>will</b> / <b>will probably</b> / <b>might</b> / <b>probably won’t</b> / <b>won’t</b> + verb</p>
-      <p class="ex">If it snows, we <b>will</b> build a snowman. (100% sure)</p>
-      <p class="ex">If it snows, I <b>will probably</b> have a snowball fight. (80%)</p>
-      <p class="ex">If I find a nice scarf, I <b>might</b> buy it for my mom. (50%)</p>
-      <p class="ex">If it rains, we <b>probably won’t</b> go out. (20%)</p>
-      <p class="ex">If the shop is closed, we <b>won’t</b> get a present. (0%)</p>
+      <p class="ex">If you leave a snowman in the sun, it <b>will</b> melt. (100% sure)</p>
+      <p class="ex">Aya loves cake. If we buy a Christmas cake, she <b>will probably</b> eat three pieces! (80%)</p>
+      <p class="ex">The weather report says 50% chance of snow. If we go to the mountains, we <b>might</b> see snow. (50%)</p>
+      <p class="ex">Dad is very busy in December. If we invite him, he <b>probably won’t</b> come. (20%)</p>
+      <p class="ex">Hana’s phone is at home. If you call her, she <b>won’t</b> answer. (0%)</p>
       <p class="ex">After “if”, use the present: “If it snows”, not “If it will snow”.</p>
     </div>
 
@@ -266,17 +266,17 @@ renderSetup();
 // Part 1: question (A) and answer (B). A blank is [correct, wrong, wrong], shown after its cue.
 const P1 = [
   {emo:'⛄', img:'c1', a:['If it ',['snows','will snow','snowing'],' (snow) on Christmas Eve, ',['will','do','are'],' you ',['build','building','built'],' (build) a snowman?'],
-   b:['Yeah, I ',['will probably make','probably will makes','will probably making'],' (probably / make) a big snowman if it ',['snows','will snow','snow'],' (snow) a lot!']},
+   b:["Maybe. But we ", ["might not have", "might not having", "might have not"], " (might / not have) enough snow if it only ", ["snows", "will snow", "snow"], " (snow) a little."]},
   {emo:'🎁', img:'c2', a:['If you ',['buy','will buy','bought'],' (buy) a present for your mom, what ',['will','do','are'],' you ',['give','giving','gave'],' (give) her?'],
-   b:['I ',['might give','might gives','might giving'],' (might / give) her a scarf if I ',['find','will find','finding'],' (find) a nice one.']},
+   b:["A mug! She drinks a lot of tea, so she ", ["will probably love", "probably will loves", "will probably loving"], " (probably / love) it if I ", ["give", "will give", "gave"], " (give) her one."]},
   {emo:'📚', img:'c3', a:['If you ',['don’t finish','won’t finish','not finish'],' (not finish) your homework, ',['will','do','are'],' you ',['go','going','went'],' (go) to the Christmas party?'],
-   b:['No, I ',['probably won’t go','won’t probably go','probably don’t go'],' (probably / not go) if my mom ',['is','will be','be'],' (be) angry.']},
+   b:["No. My mom is really strict. She ", ["won’t let", "doesn’t let", "won’t lets"], " (not let) me go if I ", ["don’t finish", "won’t finish", "not finish"], " (not finish) it."]},
   {emo:'🧧', img:'c4', a:['If you ',['get','will get','got'],' (get) otoshidama, what ',['will','do','are'],' you ',['buy','buying','bought'],' (buy)?'],
-   b:['I ',['might buy','might buys','might bought'],' (might / buy) new clothes if I ',['get','will get','gets'],' (get) enough.']},
+   b:["I haven’t decided. I ", ["might buy", "might buys", "might bought"], " (might / buy) new clothes if I ", ["get", "will get", "gets"], " (get) a lot."]},
   {emo:'🌅', img:'c5', a:['If you ',['wake up','will wake up','woke up'],' (wake up) early on New Year’s Day, ',['will','do','are'],' you ',['watch','watching','watched'],' (watch) the first sunrise?'],
-   b:['Maybe, but I ',['might not wake up','might wake not up','might not woke up'],' (might / not wake up) if my alarm ',['doesn’t ring','won’t ring','not ring'],' (not ring)!']},
+   b:["I love sleeping! I ", ["probably won’t wake up", "won’t probably wake up", "probably don’t wake up"], " (probably / not wake up) early if I ", ["stay up", "will stay up", "stayed up"], " (stay up) late on New Year’s Eve."]},
   {emo:'⛩️', img:'c6', a:['If you ',['get','will get','gets'],' (get) bad luck in your omikuji, what ',['will','do','are'],' you ',['do','doing','did'],' (do)?'],
-   b:['I ',['will probably tie','probably will ties','will probably tying'],' (probably / tie) it at the shrine if I ',['don’t like','won’t like','not like'],' (not like) it.']},
+   b:["I ", ["will tie", "tie", "will tying"], " (tie) it at the shrine if I ", ["get", "will get", "gets"], " (get) one. Everyone does that!"]},
 ];
 function lineParts(parts, ci, side){
   let k=0;
@@ -309,11 +309,11 @@ $('check1').onclick = ()=>{
   $('score1').textContent = 'Score: '+ok+' / '+P1.length;
 };
 const P2 = [
-  ['The weather report says 90% chance of snow. If it snows, the trains ___ be late.', 'will probably'],
-  ['I’m not sure. If I have time, I ___ make a Christmas cake.', 'might'],
-  ['My brother hates shopping. If I ask him to come, he ___ say yes.', 'probably won’t'],
-  ['The shop closes at 8:00. If we arrive at 9:00, we ___ get in.', 'won’t'],
-  ['I promise! If I save ¥5,000, I ___ buy you a present.', 'will'],
+  ["Mei is late almost every time. If we meet at the station at 6:00, she ___ arrive at 6:15.", "will probably"],
+  ["Aya’s parents sometimes say yes and sometimes say no. If she asks them, they ___ let her come to the party.", "might"],
+  ["My brother hates shopping. If I ask him to come, he ___ say yes.", "probably won’t"],
+  ["The shop closes at 8:00. If we arrive at 9:00, we ___ get in.", "won’t"],
+  ["I promise! If I save ¥5,000, I ___ buy you a present.", "will"],
 ];
 const MODALS = ['will','will probably','might','probably won’t','won’t'];
 function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]); }
