@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>What Should I Do? — Advice Pairwork</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#12232e;
+    --cream:#f3ecd7;
+    --cream-2:#faf6ea;
+    --coral:#e2624f;
+    --coral-dark:#b8483a;
+    --gold:#e0a23a;
+    --sea:#2f6f77;
+    --ink:#22231f;
+    --steel:#9fb1b9;
+    --good:#2f7a4b;
+    --bad:#b8483a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--navy);
+    background-image:radial-gradient(ellipse at 15% 0%, rgba(224,162,58,0.12), transparent 55%),
+                     radial-gradient(ellipse at 100% 100%, rgba(47,111,119,0.20), transparent 55%);
+    color:var(--cream-2);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:20px;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .display{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  .screen{display:none;flex:1;flex-direction:column;}
+  .screen.active{display:flex;}
+  b,strong{font-weight:800;}
+  .stem{color:var(--coral-dark);font-weight:800;background:linear-gradient(transparent 62%, rgba(224,162,58,.45) 62%);}
+
+  /* ---------------- HOME ---------------- */
+  #screen-home{align-items:center;justify-content:center;padding:34px 20px;text-align:center;gap:22px;}
+  .eyebrow{
+    letter-spacing:.16em;text-transform:uppercase;font-size:13px;font-weight:700;color:var(--gold);
+    border:1px solid rgba(224,162,58,.45);border-radius:999px;padding:6px 16px;
+  }
+  h1.title{font-size:clamp(36px,10vw,50px);margin:2px 0 0;line-height:1.05;}
+  .subtitle{color:var(--steel);font-size:19px;max-width:380px;margin:0;line-height:1.45;}
+  .how{
+    width:100%;max-width:380px;text-align:left;background:rgba(255,255,255,.06);border-radius:14px;padding:14px 16px;
+    font-size:17px;line-height:1.4;color:var(--cream-2);
+  }
+  .how div{display:flex;gap:12px;align-items:flex-start;margin:7px 0;}
+  .how .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;margin-top:1px;}
+  .role-grid{display:flex;flex-direction:column;gap:16px;width:100%;max-width:380px;}
+  .role-card{
+    background:var(--cream);color:var(--ink);border-radius:14px;padding:18px 18px;text-align:left;
+    display:flex;align-items:center;gap:16px;cursor:pointer;border:none;font:inherit;
+    box-shadow:0 8px 0 rgba(0,0,0,.35);transition:transform .12s, box-shadow .12s;
+  }
+  .role-card:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.35);}
+  .badge{
+    width:64px;height:64px;border-radius:50%;border:3px solid var(--coral-dark);flex:0 0 64px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Alfa Slab One',serif;font-size:28px;color:var(--coral-dark);position:relative;
+  }
+  .badge::after{content:"";position:absolute;inset:-7px;border:1px dashed var(--coral-dark);border-radius:50%;opacity:.5;}
+  .role-name{font-family:'Alfa Slab One',serif;font-size:22px;margin-bottom:2px;}
+  .role-desc{font-size:16px;color:#54544c;font-weight:500;}
+  .home-note{font-size:15px;color:var(--steel);max-width:340px;margin:0;line-height:1.45;}
+
+  /* ---------------- PLAY ---------------- */
+  .strip{
+    height:8px;width:100%;
+    background:repeating-linear-gradient(-45deg,var(--coral) 0 14px, var(--cream) 14px 22px, var(--sea) 22px 36px, var(--cream) 36px 44px);
+    opacity:.9;
+  }
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;gap:10px;}
+  .you-pill{font-family:'Alfa Slab One',serif;font-size:17px;color:var(--gold);}
+  .round-text{font-size:16px;font-weight:700;color:var(--steel);}
+  .switch-link{background:none;border:none;color:var(--steel);font-size:15px;text-decoration:underline;cursor:pointer;padding:6px;font-family:inherit;}
+  .dots{display:flex;gap:6px;padding:0 18px 12px;}
+  .dot{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.14);}
+  .dot.done{background:var(--sea);}
+  .dot.current{background:var(--gold);}
+
+  .wrap{padding:0 16px 8px;flex:1;}
+
+  details.model{background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+  details.model summary{
+    list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+    font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--gold);
+  }
+  details.model summary::-webkit-details-marker{display:none;}
+  details.model summary::after{content:"hide";font-size:14px;letter-spacing:0;text-transform:none;color:var(--steel);text-decoration:underline;font-weight:600;}
+  details.model:not([open]) summary::after{content:"show";}
+  .m-line{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:18px;line-height:1.4;color:var(--cream-2);}
+  .m-who{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;}
+  .m-who.a{background:var(--coral);} .m-who.b{background:var(--sea);}
+  .m-line .stem{color:var(--gold);background:none;}
+
+  .part-head{
+    display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 16px;margin-bottom:14px;color:#fff;
+  }
+  .part-head.ask{background:var(--coral);}
+  .part-head.adv{background:var(--sea);}
+  .part-head .pn{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.9;}
+  .part-head .pt{font-family:'Alfa Slab One',serif;font-size:28px;line-height:1.1;}
+
+  .card{background:var(--cream);color:var(--ink);border-radius:14px;padding:18px 18px 20px;margin-bottom:14px;}
+  .lab{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--coral-dark);margin-bottom:8px;}
+  .problem{font-size:32px;line-height:1.2;font-weight:800;margin:0 0 12px;}
+  .qline{font-size:26px;line-height:1.25;font-weight:700;color:var(--sea);margin:0 0 14px;}
+  .instr{font-size:19px;line-height:1.4;margin:0 0 14px;color:#3c3d37;font-weight:500;}
+  .big-btn{
+    width:100%;border:none;border-radius:12px;padding:16px;font:800 20px 'Inter',sans-serif;cursor:pointer;
+    background:var(--sea);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28);
+  }
+  .big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28);}
+  .big-btn:disabled{opacity:.5;box-shadow:none;transform:none;}
+  .reply{
+    background:var(--cream-2);border:2px dashed #cdbf98;border-radius:12px;padding:14px;margin-top:14px;
+    font-size:21px;line-height:1.35;font-weight:600;
+  }
+  .reply small{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral-dark);font-weight:800;margin-bottom:4px;}
+
+  .opts{display:flex;flex-direction:column;gap:10px;margin:4px 0 4px;}
+  .opt{
+    background:var(--cream-2);color:var(--ink);border:2px solid #cdbf98;border-radius:12px;padding:14px 14px;
+    font:600 20px/1.3 'Inter',sans-serif;text-align:left;cursor:pointer;
+  }
+  .opt:active{background:var(--sea);color:#fff;border-color:var(--sea);}
+  .opt.wrong{background:#f1d6d0;border-color:var(--bad);color:#7e2e24;text-decoration:line-through;pointer-events:none;}
+  .opt.right{background:#d5ead9;border-color:var(--good);color:#17502d;pointer-events:none;}
+  .msg{font-size:18px;font-weight:700;margin-top:10px;line-height:1.35;}
+  .msg.bad{color:var(--bad);} .msg.good{color:var(--good);}
+  .say{
+    background:var(--navy);color:var(--cream-2);border-radius:14px;padding:16px 16px 18px;margin-top:14px;
+  }
+  .say small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px;}
+  .say .sent{font-size:30px;line-height:1.25;font-weight:800;}
+  .say .sent .stem{color:var(--gold);background:none;}
+  .say .tip{font-size:16px;color:var(--steel);margin-top:8px;line-height:1.35;}
+  .stem-card{
+    background:var(--cream-2);border:2px solid var(--coral);border-radius:12px;padding:12px 14px;margin-bottom:14px;
+  }
+  .stem-card small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--coral-dark);font-weight:800;margin-bottom:2px;}
+  .stem-card .s{font-size:28px;font-weight:800;color:var(--ink);}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;}
+  .chip{background:var(--cream-2);border:2px solid #cdbf98;border-radius:999px;padding:8px 14px;font-size:17px;font-weight:700;color:var(--ink);}
+  .chip.dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--cream-2);}
+
+  .help{
+    background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;margin:2px 0 14px;font-size:17px;color:var(--steel);line-height:1.4;
+  }
+  .help b{color:var(--cream-2);}
+
+  .nav{display:flex;gap:12px;padding:6px 16px 28px;}
+  .nav button{flex:1;border:none;border-radius:12px;padding:16px;font:800 20px 'Inter',sans-serif;cursor:pointer;}
+  #nextBtn{background:var(--gold);color:var(--navy);box-shadow:0 5px 0 rgba(0,0,0,.35);}
+  #nextBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35);}
+  #nextBtn:disabled{opacity:.3;box-shadow:none;transform:none;}
+
+  /* ---------------- FINISH ---------------- */
+  #screen-finish{align-items:center;justify-content:center;text-align:center;padding:34px 20px;gap:18px;}
+  .fin-card{background:var(--cream);color:var(--ink);border-radius:14px;padding:18px;width:100%;max-width:400px;text-align:left;}
+  .fin-card .ex{font-size:21px;line-height:1.4;font-weight:600;margin-top:6px;}
+  .fin-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:400px;}
+  .ghost{background:transparent;border:2px solid var(--steel);color:var(--cream-2);border-radius:12px;padding:14px;font:700 18px 'Inter',sans-serif;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="eyebrow">Giving advice · Why don’t you / How about</div>
+    <h1 class="title display">WHAT<br>SHOULD<br>I DO?</h1>
+    <p class="subtitle">Tell your partner your problem. Listen to your partner’s problem and give good advice.</p>
+    <div class="how">
+      <div><span class="n">1</span><span>Say your problem. Ask: <b>“What do you think I should do?”</b></span></div>
+      <div><span class="n">2</span><span>Listen to your partner’s problem. Pick the advice that fits.</span></div>
+      <div><span class="n">3</span><span>Say your advice with the sentence start on your screen.</span></div>
+    </div>
+    <div class="role-grid">
+      <button class="role-card" type="button" onclick="start('A')">
+        <div class="badge">A</div>
+        <div><div class="role-name">Partner A</div><div class="role-desc">You ask for advice first</div></div>
+      </button>
+      <button class="role-card" type="button" onclick="start('B')">
+        <div class="badge">B</div>
+        <div><div class="role-name">Partner B</div><div class="role-desc">You give advice first</div></div>
+      </button>
+    </div>
+    <p class="home-note">Don’t look at your partner’s phone. Listen!</p>
+  </section>
+
+  <!-- PLAY -->
+  <section id="screen-play" class="screen">
+    <div class="strip"></div>
+    <div class="topbar">
+      <span class="you-pill" id="youPill"></span>
+      <span class="round-text" id="roundText"></span>
+      <button class="switch-link" type="button" onclick="goHome()">switch</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="wrap">
+      <details class="model" id="model">
+        <summary>Model conversation</summary>
+        <div class="m-line"><span class="m-who a">A</span><span>I’m bored! What do you think I should do?</span></div>
+        <div class="m-line"><span class="m-who b">B</span><span><span class="stem">How about</span> playing a board game?</span></div>
+        <div class="m-line"><span class="m-who a">A</span><span>Oh, good idea! Thanks!</span></div>
+      </details>
+      <div id="stage"></div>
+    </div>
+    <div class="nav">
+      <button id="nextBtn" type="button" disabled>Next →</button>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section id="screen-finish" class="screen">
+    <div class="eyebrow">All rounds done</div>
+    <h1 class="title display">GREAT<br>WORK!</h1>
+    <div class="fin-card" id="scoreCard"></div>
+    <div class="fin-card">
+      <div class="lab">Tell the class</div>
+      <div>Tell the class one problem your partner had, and your advice.</div>
+      <div class="ex">“Jiro was <b>so tired</b>. I said, <span class="stem">How about</span> taking a nap after school?”</div>
+    </div>
+    <div class="fin-btns">
+      <button class="ghost" type="button" onclick="start(role)">Play again</button>
+      <button class="ghost" type="button" onclick="goHome()">Switch role</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= DATA ================= */
+/* text = the problem the speaker says.  base = advice after "Why don't you / You could / I think you should".
+   ger = advice after "How about / What about".  Each partner says their own problems and gives advice for the other's. */
+const PROBLEMS = {
+  A: [
+    { text:"I’m inside all day, and I’m so bored!",            base:"play a board game",              ger:"playing a board game" },
+    { text:"It’s so hot, and I can’t focus on my homework.",    base:"study at the library",           ger:"studying at the library" },
+    { text:"I want to get better at English.",                  base:"watch English videos on YouTube",ger:"watching English videos on YouTube" },
+    { text:"I can’t wake up in the mornings.",                  base:"buy a new alarm clock",          ger:"buying a new alarm clock" },
+    { text:"I’m hungry, but I don’t have any food at home.",    base:"go to a convenience store",      ger:"going to a convenience store" }
+  ],
+  B: [
+    { text:"I’m so tired these days.",                          base:"take a nap after school",        ger:"taking a nap after school" },
+    { text:"My friend’s birthday is next week, and I don’t have a present.", base:"make a birthday card", ger:"making a birthday card" },
+    { text:"I have a big test tomorrow.",                       base:"study with a friend",            ger:"studying with a friend" },
+    { text:"My room is really messy.",                          base:"clean your room this weekend",   ger:"cleaning your room this weekend" },
+    { text:"I get so nervous when I speak in class.",           base:"take a deep breath",             ger:"taking a deep breath" }
+  ]
+};
+const STEMS = [
+  { start:"Why don’t you",      form:"base", end:"?" },
+  { start:"How about",          form:"ger",  end:"?" },
+  { start:"You could",          form:"base", end:"." },
+  { start:"What about",         form:"ger",  end:"?" },
+  { start:"I think you should", form:"base", end:"." }
+];
+const FREE_IDEAS = ["I want to speak English better.", "I want to make more friends.", "I want to save money.", "I can’t stop using my phone at night."];
+const ROUNDS = 5;           // preset rounds, then 1 free round
+const TOTAL = ROUNDS + 1;
+
+/* ================= STATE (this phone only) ================= */
+let role = null, round = 0, part = 0;
+let remaining = [];   // advice items still to match (for the partner's problems)
+let firstTry = [];    // true/false per preset round (this phone's advice picks)
+let stepDone = false; // can this phone move on?
+let wrongThisStep = 0;
+
+const $ = id => document.getElementById(id);
+const other = r => r === 'A' ? 'B' : 'A';
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ================= NAV ================= */
+function start(r){
+  role = r; round = 0; part = 0; firstTry = [];
+  remaining = shuffle(PROBLEMS[other(r)].map((p, i) => ({ ...p, n: i })));
+  $('model').open = true;
+  show('screen-play');
+  renderStep();
+}
+function goHome(){ role = null; show('screen-home'); }
+
+/* part 0 / 1 -> 'ask' or 'adv'.  A asks first, B advises first. */
+function kindOf(){
+  const order = role === 'A' ? ['ask', 'adv'] : ['adv', 'ask'];
+  return order[part];
+}
+/* each partner uses each sentence start once over the 5 rounds, and never the same as the other partner in a round */
+function stemFor(){
+  const offset = role === 'A' ? 0 : 1;
+  return STEMS[(round + offset) % STEMS.length];
+}
+function composeAdvice(stem, item){
+  const phrase = stem.form === 'ger' ? item.ger : item.base;
+  return `<span class="stem">${stem.start}</span> ${phrase}${stem.end}`;
+}
+
+$('nextBtn').addEventListener('click', () => {
+  if (!stepDone) return;
+  if (part === 0) { part = 1; }
+  else {
+    part = 0; round++;
+    if (round >= TOTAL) { finish(); return; }
+  }
+  if (round > 0 || part > 0) $('model').open = false;
+  renderStep();
+});
+
+/* ================= RENDER ================= */
+function renderHeader(){
+  $('youPill').textContent = 'PARTNER ' + role;
+  const free = round >= ROUNDS;
+  $('roundText').textContent = free ? 'Free round' : 'Round ' + (round + 1) + ' of ' + ROUNDS;
+  $('dots').innerHTML = Array.from({ length: TOTAL }, (_, i) =>
+    `<span class="dot${i < round ? ' done' : ''}${i === round ? ' current' : ''}"></span>`).join('');
+}
+
+function renderStep(){
+  stepDone = false; wrongThisStep = 0;
+  renderHeader();
+  $('nextBtn').disabled = true;
+  $('nextBtn').textContent = (round === TOTAL - 1 && part === 1) ? 'Finish →' : 'Next →';
+  const kind = kindOf();
+  const free = round >= ROUNDS;
+  const stage = $('stage');
+  const partLabel = 'Part ' + (part + 1) + ' of 2';
+
+  if (kind === 'ask'){
+    const prob = PROBLEMS[role][round];
+    stage.innerHTML = `
+      <div class="part-head ask"><div><div class="pn">${partLabel}</div><div class="pt">You ASK</div></div></div>
+      <div class="card">
+        ${free ? `
+          <div class="lab">Your problem</div>
+          <p class="instr">Tell your partner a problem. It can be real or made up. Then ask:</p>
+          <p class="qline">“What do you think I should do?”</p>
+          <div class="lab" style="margin-top:6px">Ideas</div>
+          <div class="chips">${FREE_IDEAS.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+        ` : `
+          <div class="lab">Say this to your partner</div>
+          <p class="problem">“${prob.text}”</p>
+          <p class="qline">“What do you think I should do?”</p>
+        `}
+        <button class="big-btn" id="doneAsk" type="button">I asked ✓</button>
+        <div id="replyBox"></div>
+      </div>
+      <div class="help"><b>Didn’t understand?</b> Say: “Sorry? Could you say that again?”</div>`;
+    $('doneAsk').addEventListener('click', () => {
+      $('doneAsk').style.display = 'none';
+      $('replyBox').innerHTML = `<div class="reply"><small>Listen to the advice. Then say</small>“Oh, good idea! Thanks!”</div>`;
+      stepDone = true; $('nextBtn').disabled = false;
+    });
+    return;
+  }
+
+  /* ----- advise ----- */
+  const stem = free ? null : stemFor();
+  if (free){
+    stage.innerHTML = `
+      <div class="part-head adv"><div><div class="pn">${partLabel}</div><div class="pt">You ADVISE</div></div></div>
+      <div class="card">
+        <div class="lab">Listen to your partner</div>
+        <p class="instr">Think of your own advice. Use any sentence start:</p>
+        <div class="chips">${STEMS.map(s => `<span class="chip">${s.start} …</span>`).join('')}</div>
+        <p class="instr" style="margin-top:12px">Remember: <b>-ing</b> after <b>How about</b> and <b>What about</b>.</p>
+        <button class="big-btn" id="doneAdv" type="button">I gave advice ✓</button>
+      </div>`;
+    $('doneAdv').addEventListener('click', () => { $('doneAdv').disabled = true; stepDone = true; $('nextBtn').disabled = false; });
+    return;
+  }
+
+  const target = PROBLEMS[other(role)][round];
+  stage.innerHTML = `
+    <div class="part-head adv"><div><div class="pn">${partLabel}</div><div class="pt">You ADVISE</div></div></div>
+    <div class="stem-card"><small>Start your advice with</small><div class="s">${stem.start} …</div></div>
+    <div class="card">
+      <div class="lab">Listen to your partner’s problem</div>
+      <p class="instr">Don’t look at their phone. Which advice fits?</p>
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="msg"></div>
+      <div id="sayBox"></div>
+    </div>
+    <div class="help"><b>Didn’t understand?</b> Say: “Sorry? Could you say that again?”</div>`;
+  const opts = $('opts');
+  remaining.forEach(item => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    const label = stem.form === 'ger' ? item.ger : item.base;   // -ing choices after How about / What about
+    b.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+    b.addEventListener('click', () => pick(b, item, target, stem));
+    opts.appendChild(b);
+  });
+}
+
+function pick(btn, item, target, stem){
+  if (stepDone) return;
+  if (item.n === target.n || item.base === target.base){
+    btn.classList.add('right');
+    if (wrongThisStep === 0) firstTry[round] = true; else firstTry[round] = false;
+    document.querySelectorAll('#opts .opt').forEach(o => { o.style.pointerEvents = 'none'; });
+    $('msg').className = 'msg good';
+    $('msg').textContent = '✓ Good match!';
+    const tip = stem.form === 'ger'
+      ? 'After “' + stem.start + '” use the <b>-ing</b> form.'
+      : 'After “' + stem.start + '” use the <b>basic</b> verb.';
+    $('sayBox').innerHTML = `<div class="say"><small>Now say it to your partner</small><div class="sent">${composeAdvice(stem, item)}</div><div class="tip">${tip}</div></div>`;
+    remaining = remaining.filter(r => r !== item);
+    stepDone = true; $('nextBtn').disabled = false;
+  } else {
+    wrongThisStep++;
+    btn.classList.add('wrong');
+    $('msg').className = 'msg bad';
+    $('msg').innerHTML = 'Not that one. Listen again. Ask: “Sorry? Could you say that again?”';
+  }
+}
+
+/* ================= FINISH ================= */
+function finish(){
+  const got = firstTry.filter(Boolean).length;
+  $('scoreCard').innerHTML = `
+    <div class="lab">Your listening</div>
+    <div class="ex">You matched <b>${got} / ${ROUNDS}</b> pieces of advice on the first try.</div>`;
+  show('screen-finish');
+}
+</script>
+</body>
+</html>
