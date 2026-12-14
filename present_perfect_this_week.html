@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>What Have You Done? — Present Perfect Pairwork</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fff6e3; --card:#fffdf6; --ink:#1d2b3a; --muted:#6b7480; --line:#e6d8b6;
+    --tomato:#e8543a; --tomato-d:#b73a24; --mint:#14907c; --mint-l:#d6f1ea; --sun:#ffc94d; --sun-l:#fff0c2;
+    --no:#c9cdd3; --no-t:#6b7480;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:linear-gradient(rgba(29,43,58,.045) 1px, transparent 1px);
+    background-size:100% 34px;
+    color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:20px;
+    min-height:100vh;-webkit-tap-highlight-color:transparent;
+  }
+  .display{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  .screen{display:none;flex:1;flex-direction:column;}
+  .screen.active{display:flex;}
+  b,strong{font-weight:800;}
+  .hl{background:linear-gradient(transparent 58%, var(--sun) 58%);font-weight:800;padding:0 2px;}
+
+  /* HOME */
+  #screen-home{align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:20px;}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;
+    color:var(--tomato-d);background:var(--sun);padding:6px 14px;border-radius:999px;}
+  h1.title{font-size:clamp(40px,12vw,56px);line-height:1;margin:0;letter-spacing:-.01em;}
+  .subtitle{font-size:20px;line-height:1.4;color:var(--muted);margin:0;max-width:380px;font-weight:500;}
+  .formbox{width:100%;max-width:380px;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;text-align:left;box-shadow:0 5px 0 var(--ink);}
+  .formbox .f-title{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);margin-bottom:6px;}
+  .formbox .f-line{font-size:21px;line-height:1.5;font-weight:600;}
+  .formbox .f-line em{font-style:normal;color:var(--tomato-d);font-weight:800;}
+  .role-grid{display:flex;flex-direction:column;gap:14px;width:100%;max-width:380px;}
+  .role-card{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:var(--card);border:2px solid var(--ink);
+    border-radius:16px;padding:14px 16px;cursor:pointer;box-shadow:0 5px 0 var(--ink);color:var(--ink);font:inherit;}
+  .role-card:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .role-letter{flex:0 0 56px;height:56px;border-radius:50%;background:var(--tomato);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;}
+  .role-card:nth-child(2) .role-letter{background:var(--mint);}
+  .role-name{font-size:22px;font-weight:800;}
+  .role-desc{font-size:16px;color:var(--muted);font-weight:500;margin-top:1px;}
+  .home-note{font-size:15px;color:var(--muted);margin:0;max-width:340px;line-height:1.45;}
+
+  /* TOP */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;gap:8px;}
+  .role-pill{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;}
+  .frame-text{font-size:16px;font-weight:800;color:var(--tomato-d);text-align:center;flex:1;}
+  .link-btn{background:none;border:none;color:var(--muted);font:600 15px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:6px 4px;}
+  .dots{display:flex;gap:6px;padding:2px 16px 12px;}
+  .dot{flex:1;height:9px;border-radius:99px;background:#eadfc3;}
+  .dot.done{background:var(--mint);} .dot.current{background:var(--tomato);}
+  .wrap{padding:0 16px 8px;flex:1;}
+
+  /* model */
+  details.model{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;}
+  details.model summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);}
+  details.model summary::-webkit-details-marker{display:none;}
+  details.model summary::after{content:"hide";font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted);text-decoration:underline;font-weight:600;}
+  details.model:not([open]) summary::after{content:"show";}
+  .m-line{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:19px;line-height:1.4;font-weight:500;}
+  .m-who{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;}
+  .m-who.a{background:var(--tomato);} .m-who.b{background:var(--mint);}
+
+
+  .m-role{flex:0 0 92px;font-size:13px;font-weight:800;color:#fff;border-radius:999px;padding:5px 0;text-align:center;margin-top:3px;}
+  .m-role.a{background:var(--tomato);} .m-role.b{background:var(--mint);}
+  .tmpl{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:8px 12px 12px;margin:10px 0 4px;}
+  .tmpl > b{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--tomato-d);}
+  .swap{margin-top:12px;font-size:17px;font-weight:700;color:var(--muted);}
+  .step-head .sub{font-size:15px;font-weight:600;opacity:.95;margin-top:3px;}
+  /* step head */
+  .step-head{display:flex;align-items:center;justify-content:space-between;border-radius:14px;padding:12px 16px;margin-bottom:12px;color:#fff;}
+  .step-head.pick{background:var(--ink);} .step-head.guess{background:var(--tomato);} .step-head.ans{background:var(--mint);} .step-head.talk{background:#7a4fd1;}
+  .step-head .sn{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.9;}
+  .step-head .st{font-size:28px;line-height:1.1;}
+  .step-head .badge{background:rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:800;}
+
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;margin-bottom:12px;}
+  .instr{font-size:20px;line-height:1.4;margin:0 0 12px;font-weight:600;}
+  .instr small{display:block;font-size:16px;color:var(--muted);font-weight:500;margin-top:4px;}
+
+  /* cue grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+  .cue{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 12px;text-align:left;cursor:pointer;
+    font:inherit;color:var(--ink);min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+  .cue .b{font-size:19px;font-weight:800;line-height:1.2;}
+  .cue .pp{font-size:16px;color:var(--muted);font-weight:600;line-height:1.2;}
+  .cue .pp i{font-style:normal;color:var(--tomato-d);font-weight:800;}
+  .cue:active{background:var(--sun-l);}
+  .cue.picked{border-color:var(--mint);background:var(--mint-l);box-shadow:inset 0 0 0 2px var(--mint);}
+  .cue.yes{border-color:var(--mint);background:var(--mint);color:#fff;pointer-events:none;}
+  .cue.yes .pp,.cue.yes .pp i{color:#e6fff8;}
+  .cue.no{background:var(--no);border-color:var(--no);color:var(--no-t);pointer-events:none;text-decoration:line-through;}
+  .cue.open{border-color:var(--tomato);box-shadow:0 0 0 3px rgba(232,84,58,.35);}
+  .count-line{font-size:17px;font-weight:700;color:var(--muted);margin:10px 2px 0;}
+  .score{display:flex;gap:10px;margin-bottom:12px;}
+  .score div{flex:1;background:var(--sun-l);border:2px solid var(--sun);border-radius:12px;padding:8px 10px;text-align:center;font-size:15px;font-weight:700;color:#6b4a00;}
+  .score div b{display:block;font-size:26px;color:var(--ink);line-height:1.1;}
+
+  .qpanel{background:var(--ink);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;}
+  .qpanel small{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--sun);margin-bottom:6px;}
+  .qpanel .q{font-size:30px;line-height:1.2;font-weight:800;margin-bottom:12px;}
+  .qpanel .q .hl{background:none;color:var(--sun);}
+  .qpanel .hear{font-size:15px;color:#c7d0da;margin-bottom:8px;}
+  .yn{display:flex;gap:10px;}
+  .yn button{flex:1;border:none;border-radius:12px;padding:14px 8px;font:800 19px 'Inter',sans-serif;cursor:pointer;}
+  .yn .y{background:var(--mint);color:#fff;} .yn .n{background:#d9dde2;color:var(--ink);}
+  .yn button:active{transform:translateY(2px);}
+  .win{background:var(--mint-l);border:2px solid var(--mint);border-radius:14px;padding:14px;margin-bottom:12px;font-size:21px;font-weight:800;color:#0b5a4d;text-align:center;}
+
+  /* answer step */
+  .secret{display:flex;flex-direction:column;gap:10px;margin:2px 0 12px;}
+  .secret div{background:var(--mint-l);border:2px solid var(--mint);border-radius:12px;padding:12px 14px;font-size:22px;font-weight:700;line-height:1.25;}
+  .say-box{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:12px 14px;font-size:20px;line-height:1.5;font-weight:600;}
+  .say-box .m-line{font-size:19px;}
+  .say-box .exm{margin-top:10px;padding-top:10px;border-top:2px dashed var(--sun);font-size:21px;}
+  .secret small{display:block;font-size:16px;font-weight:700;color:#0b5a4d;margin-top:2px;}
+
+  .big-q{font-size:32px;line-height:1.2;font-weight:800;margin:2px 0 12px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  .chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-size:18px;font-weight:700;}
+  .lab{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);margin:12px 0 4px;}
+
+  .nav{display:flex;gap:12px;padding:6px 16px 28px;}
+  .btn{flex:1;border:2px solid var(--ink);border-radius:14px;padding:16px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--tomato);color:#fff;box-shadow:0 5px 0 var(--ink);}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .btn:disabled{opacity:.35;box-shadow:none;transform:none;}
+  .btn.ghost{background:var(--card);color:var(--ink);}
+  .big-btn{width:100%;margin-top:6px;border:2px solid var(--ink);border-radius:14px;padding:15px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--mint);color:#fff;box-shadow:0 4px 0 var(--ink);}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .big-btn:disabled{opacity:.4;box-shadow:none;}
+
+  /* FINISH */
+  #screen-finish{align-items:center;justify-content:center;text-align:center;padding:30px 20px;gap:16px;}
+  .fin-card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;width:100%;max-width:400px;text-align:left;box-shadow:0 5px 0 var(--ink);}
+  .fin-card .ex{font-size:22px;line-height:1.45;font-weight:600;margin-top:6px;}
+  .fin-card table{width:100%;border-collapse:collapse;font-size:19px;margin-top:6px;}
+  .fin-card td{padding:7px 2px;border-top:1px dashed var(--line);font-weight:600;}
+  .fin-card td:last-child{text-align:right;font-weight:800;}
+  .fin-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:400px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="eyebrow">Present perfect · have + -ed / -en</div>
+    <h1 class="title display">WHAT HAVE<br>YOU DONE?</h1>
+    <p class="subtitle">Guess what your partner has done: today and this year.</p>
+    <div class="formbox">
+      <div class="f-title">How to say it</div>
+      <div class="f-line">Have you <em>eaten</em> breakfast?</div>
+      <div class="f-line">Yes, I <em>have</em>. / No, I <em>haven’t</em>.</div>
+      <div class="f-line">Then add details: I <em>ate</em> toast at seven.</div>
+    </div>
+    <div class="role-grid">
+      <button class="role-card" id="pickA" type="button">
+        <div class="role-letter display">A</div>
+        <div><div class="role-name">Student A</div><div class="role-desc">You ask first, then answer</div></div>
+      </button>
+      <button class="role-card" id="pickB" type="button">
+        <div class="role-letter display">B</div>
+        <div><div class="role-name">Student B</div><div class="role-desc">You answer first, then ask</div></div>
+      </button>
+    </div>
+    <p class="home-note">Keep your phone secret. Listen and talk!</p>
+  </section>
+
+  <!-- PLAY -->
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <span class="role-pill" id="rolePill"></span>
+      <span class="frame-text" id="frameText"></span>
+      <button class="link-btn" id="endBtn" type="button">end</button>
+      <button class="link-btn" id="switchBtn" type="button">switch</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="wrap">
+      <details class="model" id="model" open>
+        <summary>Model conversation</summary>
+        <div id="modelBody"></div>
+      </details>
+      <div id="stage"></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="nextBtn" type="button" disabled>Next →</button>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section id="screen-finish" class="screen">
+    <div class="eyebrow">All done</div>
+    <h1 class="title display">GREAT<br>TALKING!</h1>
+    <div class="fin-card" id="statCard"></div>
+    <div class="fin-card">
+      <div class="f-title" style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d)">Tell the class</div>
+      <div>Say what your partner has done. For one person, use <span class="hl">has</span>.</div>
+      <div class="ex">“Jiro <span class="hl">has seen</span> a movie this year, but he <span class="hl">hasn’t visited</span> Tokyo.”</div>
+    </div>
+    <div class="fin-btns">
+      <button class="btn ghost" type="button" id="againBtn">Play again</button>
+      <button class="btn ghost" type="button" id="homeBtn">Switch role</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= DATA =================
+   b  = base form shown on the card      pp = past participle phrase
+   {p} becomes "your" in questions and "my" in answers.
+   v  = the participle word that gets highlighted                      */
+const FRAMES = [
+  { id:'today', name:'Today', time:'today', talk:'What have you done today?',
+    model:{ q1:'Have you <span class="hl">eaten</span> breakfast today?', a1:'Yes, I <span class="hl">have</span>. I <span class="hl">ate</span> toast at seven.', q2:'Have you <span class="hl">seen</span> a friend today?', a2:'No, I <span class="hl">haven’t</span>.' },
+    cues:[
+      { b:'speak English',        pp:'spoken English',        v:'spoken' },
+      { b:'eat lunch',            pp:'eaten lunch',           v:'eaten' },
+      { b:'drink water',          pp:'drunk water',           v:'drunk' },
+      { b:'see a friend',         pp:'seen a friend',         v:'seen' },
+      { b:'write in English',     pp:'written in English',    v:'written' },
+      { b:'buy a snack',          pp:'bought a snack',        v:'bought' },
+      { b:'take a photo',         pp:'taken a photo',         v:'taken' },
+      { b:'run',                  pp:'run',                   v:'run' },
+      { b:'fall asleep in class', pp:'fallen asleep in class',v:'fallen' },
+      { b:'forget something',     pp:'forgotten something',   v:'forgotten' },
+      { b:'laugh a lot',          pp:'laughed a lot',         v:'laughed' },
+      { b:'check {p} phone',      pp:'checked {p} phone',     v:'checked' }
+    ] },
+  { id:'year', name:'This year', time:'this year', talk:'What have you done this year?',
+    model:{ q1:'Have you <span class="hl">made</span> a new friend this year?', a1:'Yes, I <span class="hl">have</span>. I <span class="hl">met</span> Aya in April.', q2:'Have you <span class="hl">broken</span> your phone this year?', a2:'No, I <span class="hl">haven’t</span>.' },
+    cues:[
+      { b:'visit a new place',    pp:'visited a new place',   v:'visited' },
+      { b:'make a new friend',    pp:'made a new friend',     v:'made' },
+      { b:'learn something new',  pp:'learned something new', v:'learned' },
+      { b:'join a club or team',  pp:'joined a club or team', v:'joined' },
+      { b:'read a book',          pp:'read a book',           v:'read' },
+      { b:'see a famous person',  pp:'seen a famous person',  v:'seen' },
+      { b:'eat something new',    pp:'eaten something new',   v:'eaten' },
+      { b:'lose something important', pp:'lost something important', v:'lost' },
+      { b:'break {p} phone',      pp:'broken {p} phone',      v:'broken' },
+      { b:'ride the Shinkansen',  pp:'ridden the Shinkansen', v:'ridden' },
+      { b:'do something scary',   pp:'done something scary',  v:'done' },
+      { b:'try a new sport',      pp:'tried a new sport',     v:'tried' }
+    ] }
+];
+const PAST = {stayed:'stayed',walked:'walked',eaten:'ate',drunk:'drank',taken:'took',brushed:'brushed',checked:'checked',listened:'listened',texted:'texted',ridden:'rode',done:'did',watched:'watched',talked:'talked',spoken:'spoke',seen:'saw',written:'wrote',bought:'bought',run:'ran',fallen:'fell',forgotten:'forgot',laughed:'laughed',read:'read',been:'went',played:'played',cleaned:'cleaned',cooked:'cooked',called:'called',made:'made',sung:'sang',met:'met',slept:'slept',visited:'visited',learned:'learned',joined:'joined',lost:'lost',broken:'broke',tried:'tried'};
+const STEPS = ['pick', 't1', 't2'];   // t1: A guesses, B answers.  t2: B guesses, A answers.
+const PICKS_NEEDED = 3;
+
+/* ================= STATE (this phone only) ================= */
+let role = null, f = 0, s = 0;
+let picks = [], guess = [], myQs = [];
+const $ = id => document.getElementById(id);
+
+function fillP(str, poss){ return str.replace(/\{p\}/g, poss); }
+function cap(str){ return str.charAt(0).toUpperCase() + str.slice(1); }
+function ppHtml(c, poss){
+  const full = fillP(c.pp, poss);
+  return full.replace(c.v, '<i>' + c.v + '</i>');
+}
+function freshState(){
+  picks = FRAMES.map(() => []);
+  guess = FRAMES.map(() => ({ res:{}, asked:0, found:0, open:null }));
+  myQs = FRAMES.map(() => null);
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(x => x.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function start(r){
+  role = r; f = 0; s = 0; freshState();
+  show('screen-play'); render();
+}
+function goHome(){ role = null; show('screen-home'); }
+function isGuesser(step){ return (step === 't1' && role === 'A') || (step === 't2' && role === 'B'); }
+
+/* ================= RENDER ================= */
+function setNext(enabled){
+  $('nextBtn').disabled = !enabled;
+  const last = (f === FRAMES.length - 1 && s === STEPS.length - 1);
+  $('nextBtn').textContent = last ? 'Finish →' : 'Next →';
+}
+function renderTop(){
+  $('rolePill').textContent = 'Student ' + role;
+  $('frameText').textContent = FRAMES[f].name + ' · ' + (f + 1) + ' of ' + FRAMES.length;
+  $('dots').innerHTML = FRAMES.map((_, i) => `<span class="dot${i < f ? ' done' : ''}${i === f ? ' current' : ''}"></span>`).join('');
+}
+function renderModel(){
+  const fr = FRAMES[f], m = fr.model;
+  const L = (who, html) => `<div class="m-line"><span class="m-role ${who.toLowerCase()}">Student ${who}</span><span>${html}</span></div>`;
+  $('modelBody').innerHTML = `
+    <div class="tmpl"><b>Template</b>
+      ${L('A', 'Have you <span class="hl">[past participle]</span> ' + fr.time + '?')}
+      ${L('B', 'Yes, I <span class="hl">have</span>. I <span class="hl">[past simple]</span> … .<br>No, I <span class="hl">haven’t</span>.')}
+    </div>
+    <div class="lab" style="margin-top:12px">Example</div>
+    ${L('A', m.q1)}${L('B', m.a1)}${L('A', m.q2)}${L('B', m.a2)}
+    <div class="swap">Then swap: Student B asks, Student A answers.</div>`;
+}
+function render(){
+  renderModel();
+  $('model').open = (s === 0);
+  renderTop();
+  const step = STEPS[s];
+  if (step === 'pick') renderPick();
+  else if (isGuesser(step)) renderGuess(step);
+  else renderAnswer(step);
+}
+
+/* ---- Step 1: secret pick ---- */
+function renderPick(){
+  const fr = FRAMES[f], p = picks[f];
+  $('stage').innerHTML = `
+    <div class="step-head pick"><div><div class="sn">Step 1 of 3</div><div class="st display">SECRET PICK</div><div class="sub">Student A and Student B both pick</div></div></div>
+    <div class="card">
+      <p class="instr">Tap <b>3 things</b> you <span class="hl">have done</span> ${fr.time}.
+        <small>Be honest. Don’t show Student ${role === 'A' ? 'B' : 'A'}.</small></p>
+      ${fr.tip ? `<p class="instr" style="font-size:17px;margin:-4px 0 10px;color:var(--muted)">${fr.tip}</p>` : ''}
+      <div class="grid" id="grid"></div>
+      <div class="count-line" id="cnt"></div>
+    </div>`;
+  const grid = $('grid');
+  fr.cues.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cue' + (p.includes(i) ? ' picked' : '');
+    b.innerHTML = `<span class="b">${cap(fillP(c.b, 'my'))}</span><span class="pp">${ppHtml(c, 'my')}</span>`;
+    b.addEventListener('click', () => {
+      const at = picks[f].indexOf(i);
+      if (at >= 0) picks[f].splice(at, 1);
+      else if (picks[f].length < PICKS_NEEDED) picks[f].push(i);
+      renderPick();
+    });
+    grid.appendChild(b);
+  });
+  $('cnt').textContent = 'Picked ' + p.length + ' / ' + PICKS_NEEDED;
+  setNext(p.length === PICKS_NEEDED);
+}
+
+/* ---- Step 2/3: guesser ---- */
+function renderGuess(step){
+  const fr = FRAMES[f], g = guess[f];
+  const turn = step === 't1' ? 1 : 2;
+  const done = g.found >= PICKS_NEEDED;
+  let q = '';
+  if (g.open !== null){
+    const c = fr.cues[g.open];
+    q = `<div class="qpanel"><small>Ask Student ${role === 'A' ? 'B' : 'A'}</small>
+         <div class="q">Have you ${fillP(ppHtml(c, 'your'), 'your')} ${fr.time}?</div>
+         <div class="hear">Listen. What does Student ${role === 'A' ? 'B' : 'A'} say?</div>
+         <div class="yn"><button class="y" id="yBtn" type="button">Yes, I have.</button><button class="n" id="nBtn" type="button">No, I haven’t.</button></div></div>`;
+  }
+  $('stage').innerHTML = `
+    <div class="step-head guess"><div><div class="sn">Step ${s + 1} of 3 · Turn ${turn} of 2</div><div class="st display">STUDENT ${role}: YOU ASK</div><div class="sub">Student ${role === 'A' ? 'B' : 'A'} answers</div></div></div>
+    <div class="card" style="margin-bottom:12px">
+      <p class="instr" style="margin:0">Find Student ${role === 'A' ? 'B' : 'A'}’s <b>3 secret things</b> ${fr.time}.
+        <small>Tap a card, ask the question, then tap what Student ${role === 'A' ? 'B' : 'A'} says.</small></p>
+    </div>
+    <div class="score"><div><b>${g.found} / ${PICKS_NEEDED}</b>found</div><div><b>${g.asked}</b>questions</div></div>
+    ${done ? `<div class="win">You found all 3! ✓</div>` : q}
+    <div class="grid" id="grid"></div>`;
+  const grid = $('grid');
+  fr.cues.forEach((c, i) => {
+    const b = document.createElement('button');
+    const r = g.res[i];
+    b.type = 'button';
+    b.className = 'cue' + (r === 'yes' ? ' yes' : r === 'no' ? ' no' : '') + (g.open === i ? ' open' : '');
+    b.innerHTML = `<span class="b">${cap(fillP(c.b, 'your'))}</span><span class="pp">${ppHtml(c, 'your')}</span>`;
+    if (!r && !done) b.addEventListener('click', () => { g.open = i; renderGuess(step); if (window.innerWidth < 700) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    grid.appendChild(b);
+  });
+  if (g.open !== null && !done){
+    const answer = ans => {
+      g.res[g.open] = ans; g.asked++;
+      if (ans === 'yes') g.found++;
+      g.open = null;
+      if (g.found >= PICKS_NEEDED) myQs[f] = g.asked;
+      renderGuess(step);
+    };
+    $('yBtn').addEventListener('click', () => answer('yes'));
+    $('nBtn').addEventListener('click', () => answer('no'));
+  }
+  setNext(done);
+}
+
+/* ---- Step 2/3: answerer ---- */
+function renderAnswer(step){
+  const fr = FRAMES[f], o = role === 'A' ? 'B' : 'A';
+  const L = (who, html) => `<div class="m-line"><span class="m-role ${who.toLowerCase()}">Student ${who}</span><span>${html}</span></div>`;
+  const turn = step === 't1' ? 1 : 2;
+  const mine = picks[f].map(i => { const c = fr.cues[i]; return `<div>I’ve ${fillP(ppHtml(c, 'my'), 'my')}.<small>Past simple: ${PAST[c.v] || c.v}</small></div>`; }).join('');
+  $('stage').innerHTML = `
+    <div class="step-head ans"><div><div class="sn">Step ${s + 1} of 3 · Turn ${turn} of 2</div><div class="st display">STUDENT ${role}: YOU ANSWER</div><div class="sub">Student ${role === 'A' ? 'B' : 'A'} asks</div></div></div>
+    <div class="card">
+      <p class="instr">You are <b>Student ${role}</b>. Student ${o} is asking. <span class="hl">Listen</span> to the questions.<small>Your 3 secret things:</small></p>
+      <div class="secret">${mine}</div>
+      <div class="say-box">
+        <div class="lab" style="margin:0 0 2px">What to say</div>
+        ${L(o, 'Have you <span class="hl">[past participle]</span> ' + fr.time + '?')}
+        ${L(role, '<b>One of your 3?</b><br>Yes, I <span class="hl">have</span>. I <span class="hl">[past simple]</span> … .')}
+        ${L(role, '<b>Not one of your 3?</b><br>No, I <span class="hl">haven’t</span>.')}
+        <div class="exm"><div class="lab" style="margin:0 0 2px">Example</div>
+          ${L(o, fr.model.q1)}${L(role, fr.model.a1)}${L(o, fr.model.q2)}${L(role, fr.model.a2)}
+        </div>
+      </div>
+    </div>
+    <button class="big-btn" id="foundAll" type="button">Student ${role === 'A' ? 'B' : 'A'} found all 3 ✓</button>`;
+  $('foundAll').addEventListener('click', () => { $('foundAll').disabled = true; setNext(true); });
+  setNext(false);
+}
+
+/* ================= NAV ================= */
+$('nextBtn').addEventListener('click', () => {
+  if ($('nextBtn').disabled) return;
+  if (s < STEPS.length - 1){ s++; }
+  else { s = 0; f++; if (f >= FRAMES.length){ finish(); return; } }
+  render();
+  window.scrollTo(0, 0);
+});
+function finish(){
+  const rows = FRAMES.map((fr, i) => `<tr><td>${fr.name}</td><td>${myQs[i] ? myQs[i] + ' questions' : '–'}</td></tr>`).join('');
+  $('statCard').innerHTML = `<div class="f-title" style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d)">Questions to find your partner’s 3</div><table>${rows}</table>`;
+  show('screen-finish');
+}
+$('pickA').addEventListener('click', () => start('A'));
+$('pickB').addEventListener('click', () => start('B'));
+$('switchBtn').addEventListener('click', goHome);
+$('endBtn').addEventListener('click', finish);
+$('againBtn').addEventListener('click', () => start(role));
+$('homeBtn').addEventListener('click', goHome);
+</script>
+</body>
+</html>
