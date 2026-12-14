@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>How Long? — for / since</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fff6e3; --card:#fffdf6; --ink:#1d2b3a; --muted:#6b7480; --line:#e6d8b6;
+    --tomato:#e8543a; --tomato-d:#b73a24; --mint:#14907c; --mint-l:#d6f1ea; --sun:#ffc94d; --sun-l:#fff0c2;
+    --bad:#b73a24; --bad-l:#f6dcd5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);background-image:linear-gradient(rgba(29,43,58,.045) 1px, transparent 1px);background-size:100% 34px;
+    color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:20px;min-height:100vh;-webkit-tap-highlight-color:transparent;}
+  .display{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  .screen{display:none;flex:1;flex-direction:column;}
+  .screen.active{display:flex;}
+  b,strong{font-weight:800;}
+  .hl{background:linear-gradient(transparent 58%, var(--sun) 58%);font-weight:800;padding:0 2px;}
+  .lab{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);margin:0 0 6px;}
+
+  #screen-home{align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:20px;}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);background:var(--sun);padding:6px 14px;border-radius:999px;}
+  h1.title{font-size:clamp(40px,12vw,56px);line-height:1;margin:0;letter-spacing:-.01em;}
+  .subtitle{font-size:20px;line-height:1.4;color:var(--muted);margin:0;max-width:380px;font-weight:500;}
+  .how{width:100%;max-width:380px;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:12px 16px;box-shadow:0 5px 0 var(--ink);}
+  .how div{display:flex;gap:12px;align-items:flex-start;margin:8px 0;font-size:18px;line-height:1.35;font-weight:600;}
+  .how .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--sun);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;margin-top:1px;}
+  .role-grid{display:flex;flex-direction:column;gap:14px;width:100%;max-width:380px;}
+  .role-card{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;cursor:pointer;box-shadow:0 5px 0 var(--ink);color:var(--ink);font:inherit;}
+  .role-card:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .role-letter{flex:0 0 56px;height:56px;border-radius:50%;background:var(--tomato);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;}
+  .role-card:nth-child(2) .role-letter{background:var(--mint);}
+  .role-name{font-size:22px;font-weight:800;}
+  .role-desc{font-size:16px;color:var(--muted);font-weight:500;margin-top:1px;}
+  .home-note{font-size:15px;color:var(--muted);margin:0;max-width:340px;line-height:1.45;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;gap:8px;}
+  .role-pill{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;}
+  .frame-text{font-size:16px;font-weight:800;color:var(--tomato-d);text-align:center;flex:1;}
+  .link-btn{background:none;border:none;color:var(--muted);font:600 15px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:6px 4px;}
+  .dots{display:flex;gap:6px;padding:2px 16px 12px;}
+  .dot{flex:1;height:9px;border-radius:99px;background:#eadfc3;}
+  .dot.done{background:var(--mint);} .dot.current{background:var(--tomato);}
+  .wrap{padding:0 16px 8px;flex:1;}
+
+  details.model{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;}
+  details.model summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);}
+  details.model summary::-webkit-details-marker{display:none;}
+  details.model summary::after{content:"hide";font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted);text-decoration:underline;font-weight:600;}
+  details.model:not([open]) summary::after{content:"show";}
+  .m-line{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:19px;line-height:1.4;font-weight:500;}
+  .m-who{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;}
+  .m-who.a{background:var(--tomato);} .m-who.b{background:var(--mint);}
+
+  .step-head{border-radius:14px;padding:12px 16px;margin-bottom:12px;color:#fff;}
+  .step-head.ask{background:var(--tomato);} .step-head.ans{background:var(--mint);}
+  .step-head .sn{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.92;}
+  .step-head .st{font-size:28px;line-height:1.1;}
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;margin-bottom:12px;}
+  .instr{font-size:19px;line-height:1.4;margin:0 0 12px;font-weight:600;}
+  .instr small{display:block;font-size:16px;color:var(--muted);font-weight:500;margin-top:4px;}
+  .cue{font-size:34px;line-height:1.15;font-weight:800;margin:0 0 12px;}
+  .persona{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:800;margin-bottom:10px;}
+  .fact{background:var(--mint-l);border:2px solid var(--mint);border-radius:12px;padding:14px;margin:0 0 12px;}
+  .fact .job{font-size:30px;font-weight:800;line-height:1.15;}
+  .fact .info{font-size:22px;font-weight:700;margin-top:6px;color:#0b5a4d;}
+  .badge{display:inline-block;border-radius:999px;padding:7px 16px;font-size:20px;font-weight:800;margin-top:8px;}
+  .badge.already{background:var(--mint);color:#fff;} .badge.just{background:var(--sun);color:var(--ink);} .badge.not{background:var(--ink);color:#fff;}
+  .big-btn{width:100%;margin-top:6px;border:2px solid var(--ink);border-radius:14px;padding:15px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--mint);color:#fff;box-shadow:0 4px 0 var(--ink);}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .big-btn:disabled{opacity:.4;box-shadow:none;}
+  .big-btn.alt{background:var(--card);color:var(--ink);}
+  .say-box{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:12px 14px;font-size:24px;line-height:1.35;font-weight:700;margin:4px 0 10px;}
+  .say-box small{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--tomato-d);font-weight:800;margin-bottom:4px;}
+  .opts{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;}
+  .opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font:700 21px/1.25 'Inter',sans-serif;text-align:left;cursor:pointer;color:var(--ink);}
+  .opt:active{background:var(--sun-l);}
+  .opt.wrong{background:var(--bad-l);border-color:var(--bad);color:#7e2e24;text-decoration:line-through;pointer-events:none;}
+  .opt.right{background:var(--mint);border-color:var(--mint);color:#fff;pointer-events:none;}
+  .msg{font-size:18px;font-weight:700;margin-top:10px;line-height:1.35;}
+  .msg.bad{color:var(--bad);} .msg.good{color:#0b5a4d;}
+
+  .tray{min-height:62px;background:#fff;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
+  .tray.ok{border:2px solid var(--mint);background:var(--mint-l);}
+  .tray.bad{border-color:var(--bad);background:var(--bad-l);}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+  .w{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:9px 13px;font:700 21px 'Inter',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);}
+  .w:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink);}
+  .w.used{visibility:hidden;}
+  .tray .w{background:var(--sun-l);}
+  .tray.ok .w{background:var(--mint);color:#fff;border-color:var(--mint);box-shadow:none;pointer-events:none;}
+  .reset{background:none;border:none;color:var(--muted);font:600 15px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:4px 2px;}
+
+  .m-role{flex:0 0 92px;font-size:13px;font-weight:800;color:#fff;border-radius:999px;padding:5px 0;text-align:center;margin-top:3px;}
+  .m-role.a{background:var(--tomato);} .m-role.b{background:var(--mint);}
+  .tmpl{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:8px 12px 12px;margin:10px 0 4px;}
+  .tmpl .lab{margin:0 0 2px;}
+  .swap{margin-top:12px;font-size:17px;font-weight:700;color:var(--muted);}
+  .step-head .sub{font-size:15px;font-weight:600;opacity:.95;margin-top:3px;}
+  .say-box .m-line{font-size:19px;}
+  .tcard{width:100%;border-collapse:collapse;font-size:19px;margin-top:6px;}
+  .tcard td{padding:7px 4px;border-top:1px dashed #cfe5df;font-weight:700;} .tcard td:last-child{text-align:right;font-weight:800;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  .chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-size:18px;font-weight:700;}
+  .help{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:2px 0 14px;font-size:17px;color:var(--muted);line-height:1.4;}
+  .help b{color:var(--ink);}
+  .nav{display:flex;gap:12px;padding:6px 16px 28px;}
+  .btn{flex:1;border:2px solid var(--ink);border-radius:14px;padding:16px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--tomato);color:#fff;box-shadow:0 5px 0 var(--ink);}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .btn:disabled{opacity:.35;box-shadow:none;transform:none;}
+  .btn.ghost{background:var(--card);color:var(--ink);}
+
+  #screen-finish{align-items:center;justify-content:center;text-align:center;padding:30px 20px;gap:16px;}
+  .fin-card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;width:100%;max-width:400px;text-align:left;box-shadow:0 5px 0 var(--ink);}
+  .fin-card .ex{font-size:22px;line-height:1.45;font-weight:600;margin-top:6px;}
+  .fin-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:400px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="screen-home" class="screen active">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 class="title display" id="mainTitle"></h1>
+    <p class="subtitle" id="subtitle"></p>
+    <div class="how" id="how"></div>
+    <div class="role-grid">
+      <button class="role-card" id="pickA" type="button"><div class="role-letter display">A</div><div><div class="role-name">Student A</div><div class="role-desc" id="descA"></div></div></button>
+      <button class="role-card" id="pickB" type="button"><div class="role-letter display">B</div><div><div class="role-name">Student B</div><div class="role-desc" id="descB"></div></div></button>
+    </div>
+    <p class="home-note">Keep your phone secret. Listen and talk!</p>
+  </section>
+
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <span class="role-pill" id="rolePill"></span>
+      <span class="frame-text" id="roundText"></span>
+      <button class="link-btn" id="switchBtn" type="button">switch</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="wrap">
+      <details class="model" id="model" open><summary>Model conversation</summary><div id="modelLines"></div></details>
+      <div id="stage"></div>
+    </div>
+    <div class="nav"><button class="btn" id="nextBtn" type="button" disabled>Next →</button></div>
+  </section>
+
+  <section id="screen-finish" class="screen">
+    <div class="eyebrow">All rounds done</div>
+    <h1 class="title display">GREAT<br>TALKING!</h1>
+    <div class="fin-card" id="scoreCard"></div>
+    <div class="fin-card"><div class="lab">Tell the class</div><div id="tellText"></div><div class="ex" id="tellEx"></div></div>
+    <div class="fin-btns">
+      <button class="btn ghost" id="againBtn" type="button">Play again</button>
+      <button class="btn ghost" id="homeBtn" type="button">Switch role</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const CFG = {"title": "How Long? — for / since", "eyebrow": "Present perfect · for · since", "titleHtml": "HOW<br>LONG?", "subtitle": "Two people, two cards. Unscramble the question, ask it, and listen for the answer.", "how": ["Student A has <b>Ken’s</b> card. Student B has <b>Yui’s</b> card.", "<b>Unscramble</b> a question about the other student’s person. Ask it. <b>Listen</b> and tap the answer.", "Your partner asks about your person. Find the answer on your card and say it with <b>for</b> or <b>since</b>."], "descA": "You have Ken’s card. You ask first", "descB": "You have Yui’s card. You answer first", "persona": {"A": "Ken’s card", "B": "Yui’s card"}, "tmplQ": "How long <span class=\"hl\">has</span> [name] <span class=\"hl\">[past participle]</span> … ?", "tmplA": "He / She <span class=\"hl\">has</span> <span class=\"hl\">[past participle]</span> … <span class=\"hl\">for</span> / <span class=\"hl\">since</span> … .", "model": [["Q", "How long has Mika <span class=\"hl\">studied</span> Korean?"], ["R", "She has <span class=\"hl\">studied</span> Korean <span class=\"hl\">for</span> two years."], ["Q", "How long has Mika <span class=\"hl\">played</span> tennis?"], ["R", "She has <span class=\"hl\">played</span> tennis <span class=\"hl\">since</span> she was ten."]], "items": {"A": [{"words": ["How long", "has", "Ken", "lived", "in Nagasaki"], "q": "How long has Ken lived in Nagasaki?", "say": "He has lived in Nagasaki <span class=\"hl\">for</span> eight years.", "opts": ["He has lived in Nagasaki for eight years.", "He has lived in Nagasaki for three years.", "He has lived in Nagasaki since 2020.", "He has lived in Nagasaki since April."], "card": "<div class=\"job\" style=\"font-size:26px\">Ken’s card</div><table class=\"tcard\"><tr><td>study English</td><td>started in April</td></tr><tr><td>live in Nagasaki</td><td>8 years</td></tr><tr><td>know his best friend</td><td>10 years</td></tr><tr><td>have a dog</td><td>3 years</td></tr><tr><td>play the guitar</td><td>started at age 12</td></tr></table>"}, {"words": ["How long", "has", "Ken", "played", "the guitar"], "q": "How long has Ken played the guitar?", "say": "He has played the guitar <span class=\"hl\">since</span> he was twelve.", "opts": ["He has played the guitar since he was twelve.", "He has played the guitar since he was ten.", "He has played the guitar for twelve years.", "He has played the guitar for two years."], "card": "<div class=\"job\" style=\"font-size:26px\">Ken’s card</div><table class=\"tcard\"><tr><td>study English</td><td>started in April</td></tr><tr><td>live in Nagasaki</td><td>8 years</td></tr><tr><td>know his best friend</td><td>10 years</td></tr><tr><td>have a dog</td><td>3 years</td></tr><tr><td>play the guitar</td><td>started at age 12</td></tr></table>"}, {"words": ["How long", "has", "Ken", "had", "a dog"], "q": "How long has Ken had a dog?", "say": "He has had a dog <span class=\"hl\">for</span> three years.", "opts": ["He has had a dog for three years.", "He has had a dog for ten years.", "He has had a dog since last year.", "He has had a dog since March."], "card": "<div class=\"job\" style=\"font-size:26px\">Ken’s card</div><table class=\"tcard\"><tr><td>study English</td><td>started in April</td></tr><tr><td>live in Nagasaki</td><td>8 years</td></tr><tr><td>know his best friend</td><td>10 years</td></tr><tr><td>have a dog</td><td>3 years</td></tr><tr><td>play the guitar</td><td>started at age 12</td></tr></table>"}, {"words": ["How long", "has", "Ken", "studied", "English"], "q": "How long has Ken studied English?", "say": "He has studied English <span class=\"hl\">since</span> April.", "opts": ["He has studied English since April.", "He has studied English since August.", "He has studied English for four months.", "He has studied English for a year."], "card": "<div class=\"job\" style=\"font-size:26px\">Ken’s card</div><table class=\"tcard\"><tr><td>study English</td><td>started in April</td></tr><tr><td>live in Nagasaki</td><td>8 years</td></tr><tr><td>know his best friend</td><td>10 years</td></tr><tr><td>have a dog</td><td>3 years</td></tr><tr><td>play the guitar</td><td>started at age 12</td></tr></table>"}, {"words": ["How long", "has", "Ken", "known", "his best friend"], "q": "How long has Ken known his best friend?", "say": "He has known his best friend <span class=\"hl\">for</span> ten years.", "opts": ["He has known his best friend for ten years.", "He has known his best friend for two years.", "He has known his best friend since 2019.", "He has known his best friend since he was five."], "card": "<div class=\"job\" style=\"font-size:26px\">Ken’s card</div><table class=\"tcard\"><tr><td>study English</td><td>started in April</td></tr><tr><td>live in Nagasaki</td><td>8 years</td></tr><tr><td>know his best friend</td><td>10 years</td></tr><tr><td>have a dog</td><td>3 years</td></tr><tr><td>play the guitar</td><td>started at age 12</td></tr></table>"}], "B": [{"words": ["How long", "has", "Yui", "worked", "at a café"], "q": "How long has Yui worked at a café?", "say": "She has worked at a café <span class=\"hl\">for</span> six months.", "opts": ["She has worked at a café for six months.", "She has worked at a café for three months.", "She has worked at a café since last summer.", "She has worked at a café since January."], "card": "<div class=\"job\" style=\"font-size:26px\">Yui’s card</div><table class=\"tcard\"><tr><td>have her phone</td><td>2 years</td></tr><tr><td>know her teacher</td><td>started at age 15</td></tr><tr><td>work at a café</td><td>6 months</td></tr><tr><td>live in her apartment</td><td>started in 2022</td></tr><tr><td>be in the tennis club</td><td>started last spring</td></tr></table>"}, {"words": ["How long", "has", "Yui", "been", "in the tennis club"], "q": "How long has Yui been in the tennis club?", "say": "She has been in the tennis club <span class=\"hl\">since</span> last spring.", "opts": ["She has been in the tennis club since last spring.", "She has been in the tennis club since last winter.", "She has been in the tennis club for a year.", "She has been in the tennis club for two months."], "card": "<div class=\"job\" style=\"font-size:26px\">Yui’s card</div><table class=\"tcard\"><tr><td>have her phone</td><td>2 years</td></tr><tr><td>know her teacher</td><td>started at age 15</td></tr><tr><td>work at a café</td><td>6 months</td></tr><tr><td>live in her apartment</td><td>started in 2022</td></tr><tr><td>be in the tennis club</td><td>started last spring</td></tr></table>"}, {"words": ["How long", "has", "Yui", "had", "her phone"], "q": "How long has Yui had her phone?", "say": "She has had her phone <span class=\"hl\">for</span> two years.", "opts": ["She has had her phone for two years.", "She has had her phone for ten years.", "She has had her phone since 2023.", "She has had her phone since last month."], "card": "<div class=\"job\" style=\"font-size:26px\">Yui’s card</div><table class=\"tcard\"><tr><td>have her phone</td><td>2 years</td></tr><tr><td>know her teacher</td><td>started at age 15</td></tr><tr><td>work at a café</td><td>6 months</td></tr><tr><td>live in her apartment</td><td>started in 2022</td></tr><tr><td>be in the tennis club</td><td>started last spring</td></tr></table>"}, {"words": ["How long", "has", "Yui", "lived", "in her apartment"], "q": "How long has Yui lived in her apartment?", "say": "She has lived in her apartment <span class=\"hl\">since</span> 2022.", "opts": ["She has lived in her apartment since 2022.", "She has lived in her apartment since 2020.", "She has lived in her apartment for two years.", "She has lived in her apartment for nine months."], "card": "<div class=\"job\" style=\"font-size:26px\">Yui’s card</div><table class=\"tcard\"><tr><td>have her phone</td><td>2 years</td></tr><tr><td>know her teacher</td><td>started at age 15</td></tr><tr><td>work at a café</td><td>6 months</td></tr><tr><td>live in her apartment</td><td>started in 2022</td></tr><tr><td>be in the tennis club</td><td>started last spring</td></tr></table>"}, {"words": ["How long", "has", "Yui", "known", "her teacher"], "q": "How long has Yui known her teacher?", "say": "She has known her teacher <span class=\"hl\">since</span> she was fifteen.", "opts": ["She has known her teacher since she was fifteen.", "She has known her teacher since she was twelve.", "She has known her teacher for fifteen years.", "She has known her teacher for five years."], "card": "<div class=\"job\" style=\"font-size:26px\">Yui’s card</div><table class=\"tcard\"><tr><td>have her phone</td><td>2 years</td></tr><tr><td>know her teacher</td><td>started at age 15</td></tr><tr><td>work at a café</td><td>6 months</td></tr><tr><td>live in her apartment</td><td>started in 2022</td></tr><tr><td>be in the tennis club</td><td>started last spring</td></tr></table>"}]}, "askLabel": "Unscramble your question", "listenText": "Listen. Which answer did your partner say? Tap it.", "answerHint": "", "free": {"askText": "", "chips": [], "ansText": ""}, "tellText": "Tell the class how long Ken or Yui has done something.", "tellEx": "“Ken <span class=\"hl\">has</span> played the guitar <span class=\"hl\">since</span> he was twelve. Yui <span class=\"hl\">has</span> worked at a café <span class=\"hl\">for</span> six months.”"};
+const ROUNDS = CFG.items.A.length, TOTAL = ROUNDS;
+let role = null, round = 0, part = 0, stepDone = false, firstTry = [], wrongs = 0;
+const $ = id => document.getElementById(id);
+const other = r => r === 'A' ? 'B' : 'A';
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0, 0); }
+
+/* home */
+$('eyebrow').textContent = CFG.eyebrow;
+$('mainTitle').innerHTML = CFG.titleHtml;
+$('subtitle').textContent = CFG.subtitle;
+$('how').innerHTML = CFG.how.map((h, i) => `<div><span class="n">${i + 1}</span><span>${h}</span></div>`).join('');
+$('descA').textContent = CFG.descA; $('descB').textContent = CFG.descB;
+const L = (who, html) => `<div class="m-line"><span class="m-role ${who.toLowerCase()}">Student ${who}</span><span>${html}</span></div>`;
+$('modelLines').innerHTML = `<div class="tmpl"><div class="lab">Template</div>${L('A', CFG.tmplQ)}${L('B', CFG.tmplA)}</div>
+  <div class="lab" style="margin-top:12px">Example</div>${CFG.model.map(m => L(m[0] === 'Q' ? 'A' : 'B', m[1])).join('')}
+  <div class="swap">Then swap: Student B asks, Student A answers.</div>`;
+$('tellText').textContent = CFG.tellText; $('tellEx').innerHTML = CFG.tellEx;
+
+function start(r){ role = r; round = 0; part = 0; firstTry = []; $('model').open = true; show('screen-play'); render(); }
+function goHome(){ role = null; show('screen-home'); }
+function kind(){ return (role === 'A' ? ['ask', 'ans'] : ['ans', 'ask'])[part]; }
+function setNext(on){ stepDone = on; $('nextBtn').disabled = !on; }
+
+$('nextBtn').addEventListener('click', () => {
+  if (!stepDone) return;
+  if (part === 0) part = 1; else { part = 0; round++; if (round >= TOTAL){ finish(); return; } }
+  if (round > 0 || part > 0) $('model').open = false;
+  render();
+});
+
+function header(){
+  $('rolePill').textContent = 'Student ' + role;
+  $('roundText').textContent = 'Round ' + (round + 1) + ' of ' + ROUNDS;
+  $('dots').innerHTML = Array.from({ length: TOTAL }, (_, i) => `<span class="dot${i < round ? ' done' : ''}${i === round ? ' current' : ''}"></span>`).join('');
+}
+
+function render(){
+  setNext(false); wrongs = 0; header();
+  $('nextBtn').textContent = (round === TOTAL - 1 && part === 1) ? 'Finish →' : 'Next →';
+  const free = round >= ROUNDS, k = kind(), stage = $('stage');
+  const pl = 'Part ' + (part + 1) + ' of 2';
+
+  if (free){
+    if (k === 'ask'){
+      stage.innerHTML = `<div class="step-head ask"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU ASK</div><div class="sub">Student ${other(role)} answers</div></div>
+        <div class="card"><p class="instr">${CFG.free.askText}</p>
+        <div class="chips">${CFG.free.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
+        <button class="big-btn" id="done" type="button">I asked ✓</button></div>`;
+    } else {
+      stage.innerHTML = `<div class="step-head ans"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU ANSWER</div><div class="sub">Student ${other(role)} asks</div></div>
+        <div class="card"><p class="instr">${CFG.free.ansText}</p>
+        <button class="big-btn" id="done" type="button">I answered ✓</button></div>`;
+    }
+    $('done').addEventListener('click', () => { $('done').disabled = true; setNext(true); });
+    return;
+  }
+
+  if (k === 'ask'){
+    const it = CFG.items[other(role)][round];
+    const scr = !!it.words;
+    stage.innerHTML = `<div class="step-head ask"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU ASK</div><div class="sub">Student ${other(role)} answers</div></div>
+      <div class="card">
+        <p class="lab">${CFG.askLabel}</p>
+        ${scr ? `<p class="instr" style="margin-bottom:4px">Unscramble the question. Tap the words in order.</p>
+          <div class="tray" id="tray"></div><div class="bank" id="bank"></div>
+          <button class="reset" id="reset" type="button">start again</button>
+          <div id="qBox"></div>`
+        : `<p class="cue">${it.cue}</p>
+          <button class="big-btn alt" id="showQ" type="button">Check my question</button><div id="qBox"></div>`}
+        <div id="optBox"></div>
+      </div>
+      <div class="help"><b>Didn’t understand?</b> Say: “Sorry? Could you say that again?”</div>`;
+    const openListen = () => {
+      $('optBox').innerHTML = `<p class="instr" style="margin-top:14px">${CFG.listenText}</p><div class="opts" id="opts"></div><div id="fb"></div>`;
+      shuffle(it.opts.map((t, i) => ({ t, ok: i === 0 }))).forEach(o => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = o.t;
+        b.addEventListener('click', () => {
+          if (o.ok){
+            b.classList.add('right'); document.querySelectorAll('#opts .opt').forEach(x => x.style.pointerEvents = 'none');
+            $('fb').innerHTML = `<div class="msg good">✓ ${wrongs === 0 ? 'Good listening!' : 'That’s it!'}</div>`;
+            firstTry.push(wrongs === 0); setNext(true);
+          } else {
+            wrongs++; b.classList.add('wrong');
+            $('fb').innerHTML = `<div class="msg bad">Not that one. Ask again: “Sorry? Could you say that again?”</div>`;
+          }
+        });
+        $('opts').appendChild(b);
+      });
+    };
+    if (scr){
+      const bankWords = shuffle(it.words.map((w, i) => ({ w, i })));
+      let placed = [];
+      const draw = () => {
+        $('tray').innerHTML = ''; $('bank').innerHTML = '';
+        placed.forEach((p, n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'w'; b.textContent = p.w;
+          b.addEventListener('click', () => { if ($('tray').classList.contains('ok')) return; placed.splice(n, 1); draw(); }); $('tray').appendChild(b); });
+        bankWords.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'w' + (placed.includes(p) ? ' used' : ''); b.textContent = p.w;
+          b.addEventListener('click', () => { if (placed.includes(p)) return; placed.push(p); draw(); check(); }); $('bank').appendChild(b); });
+      };
+      const check = () => {
+        if (placed.length < it.words.length) { $('tray').classList.remove('bad'); return; }
+        const ok = placed.every((p, n) => p.w === it.words[n]);
+        if (ok){
+          $('tray').classList.add('ok'); $('reset').style.display = 'none';
+          $('qBox').innerHTML = `<div class="say-box"><small>Now ask your partner</small>${it.q}</div>`;
+          openListen();
+        } else { $('tray').classList.add('bad'); setTimeout(() => { placed = []; $('tray').classList.remove('bad'); draw(); }, 900); }
+      };
+      $('reset').addEventListener('click', () => { placed = []; draw(); });
+      draw();
+    } else {
+      $('showQ').addEventListener('click', () => { $('qBox').innerHTML = `<div class="say-box" style="margin-top:10px"><small>You can say</small>${it.q}</div>`; $('showQ').style.display = 'none'; });
+      openListen();
+    }
+    return;
+  }
+
+  const it = CFG.items[role][round], o = other(role);
+  const Lr = (who, html) => `<div class="m-line"><span class="m-role ${who.toLowerCase()}">Student ${who}</span><span>${html}</span></div>`;
+  stage.innerHTML = `<div class="step-head ans"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU ANSWER</div><div class="sub">Student ${o} asks</div></div>
+    <div class="card">
+      ${CFG.persona ? `<span class="persona">${CFG.persona[role]}</span>` : ''}
+      <p class="instr">You are <b>Student ${role}</b>. Student ${o} is asking. <span class="hl">Listen</span>, find the answer on your card, and say it.</p>
+      <div class="fact">${it.card}</div>
+      <div class="say-box"><div class="lab" style="margin:0 0 2px">What to say</div>
+        ${Lr(o, CFG.tmplQ)}${Lr(role, CFG.tmplA)}
+        <div style="margin-top:10px;padding-top:10px;border-top:2px dashed var(--sun)"><div class="lab" style="margin:0 0 2px">Example</div>
+        ${CFG.model.map(m => Lr(m[0] === 'Q' ? o : role, m[1])).join('')}</div>
+      </div>
+      <button class="big-btn alt" id="showA" type="button" style="margin-top:12px">Check my answer</button>
+      <div id="aBox"></div>
+      <button class="big-btn" id="done" type="button" style="margin-top:12px">I answered ✓</button>
+    </div>`;
+  $('showA').addEventListener('click', () => { $('aBox').innerHTML = `<div class="say-box" style="margin-top:10px"><div class="lab" style="margin:0 0 2px">You can say</div>${it.say}</div>`; $('showA').style.display = 'none'; });
+  $('done').addEventListener('click', () => { $('done').disabled = true; setNext(true); });
+}
+
+function finish(){
+  const ok = firstTry.filter(Boolean).length;
+  $('scoreCard').innerHTML = `<div class="lab">Listening</div><div class="ex">You picked the right answer first time <b>${ok} / ${firstTry.length}</b> times.</div>`;
+  show('screen-finish');
+}
+$('pickA').addEventListener('click', () => start('A'));
+$('pickB').addEventListener('click', () => start('B'));
+$('switchBtn').addEventListener('click', goHome);
+$('againBtn').addEventListener('click', () => start(role));
+$('homeBtn').addEventListener('click', goHome);
+</script>
+</body>
+</html>
