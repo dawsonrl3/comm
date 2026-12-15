@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Time expressions · present perfect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fff6e3; --card:#fffdf6; --ink:#1d2b3a; --muted:#6b7480; --line:#e6d8b6;
+    --tomato:#e8543a; --tomato-d:#b73a24; --mint:#14907c; --mint-l:#d6f1ea; --sun:#ffc94d; --sun-l:#fff0c2;
+    --bad:#b73a24; --bad-l:#f6dcd5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);background-image:linear-gradient(rgba(29,43,58,.045) 1px, transparent 1px);background-size:100% 34px;
+    color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:20px;min-height:100vh;-webkit-tap-highlight-color:transparent;}
+  .display{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  .screen{display:none;flex:1;flex-direction:column;}
+  .screen.active{display:flex;}
+  b,strong{font-weight:800;}
+  .hl{background:linear-gradient(transparent 58%, var(--sun) 58%);font-weight:800;padding:0 2px;}
+  .lab{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);margin:0 0 6px;}
+
+  #screen-home{align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:20px;}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);background:var(--sun);padding:6px 14px;border-radius:999px;}
+  h1.title{font-size:clamp(40px,12vw,56px);line-height:1;margin:0;letter-spacing:-.01em;}
+  .subtitle{font-size:20px;line-height:1.4;color:var(--muted);margin:0;max-width:380px;font-weight:500;}
+  .how{width:100%;max-width:380px;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:12px 16px;box-shadow:0 5px 0 var(--ink);}
+  .how div{display:flex;gap:12px;align-items:flex-start;margin:8px 0;font-size:18px;line-height:1.35;font-weight:600;}
+  .how .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--sun);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;margin-top:1px;}
+  .role-grid{display:flex;flex-direction:column;gap:14px;width:100%;max-width:380px;}
+  .role-card{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;cursor:pointer;box-shadow:0 5px 0 var(--ink);color:var(--ink);font:inherit;}
+  .role-card:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .role-letter{flex:0 0 56px;height:56px;border-radius:50%;background:var(--tomato);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;}
+  .role-card:nth-child(2) .role-letter{background:var(--mint);}
+  .role-name{font-size:22px;font-weight:800;}
+  .role-desc{font-size:16px;color:var(--muted);font-weight:500;margin-top:1px;}
+  .home-note{font-size:15px;color:var(--muted);margin:0;max-width:340px;line-height:1.45;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;gap:8px;}
+  .role-pill{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;}
+  .frame-text{font-size:16px;font-weight:800;color:var(--tomato-d);text-align:center;flex:1;}
+  .link-btn{background:none;border:none;color:var(--muted);font:600 15px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:6px 4px;}
+  .dots{display:flex;gap:6px;padding:2px 16px 12px;}
+  .dot{flex:1;height:9px;border-radius:99px;background:#eadfc3;}
+  .dot.done{background:var(--mint);} .dot.current{background:var(--tomato);}
+  .wrap{padding:0 16px 8px;flex:1;}
+
+  details.model{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;}
+  details.model summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);}
+  details.model summary::-webkit-details-marker{display:none;}
+  details.model summary::after{content:"hide";font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted);text-decoration:underline;font-weight:600;}
+  details.model:not([open]) summary::after{content:"show";}
+  .m-line{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:19px;line-height:1.4;font-weight:500;}
+  .m-who{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;}
+  .m-who.a{background:var(--tomato);} .m-who.b{background:var(--mint);}
+
+  .step-head{border-radius:14px;padding:12px 16px;margin-bottom:12px;color:#fff;}
+  .step-head.ask{background:var(--tomato);} .step-head.ans{background:var(--mint);}
+  .step-head .sn{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.92;}
+  .step-head .st{font-size:28px;line-height:1.1;}
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;margin-bottom:12px;}
+  .instr{font-size:19px;line-height:1.4;margin:0 0 12px;font-weight:600;}
+  .instr small{display:block;font-size:16px;color:var(--muted);font-weight:500;margin-top:4px;}
+  .cue{font-size:34px;line-height:1.15;font-weight:800;margin:0 0 12px;}
+  .persona{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:800;margin-bottom:10px;}
+  .fact{background:var(--mint-l);border:2px solid var(--mint);border-radius:12px;padding:14px;margin:0 0 12px;}
+  .fact .job{font-size:30px;font-weight:800;line-height:1.15;}
+  .fact .info{font-size:22px;font-weight:700;margin-top:6px;color:#0b5a4d;}
+  .badge{display:inline-block;border-radius:999px;padding:7px 16px;font-size:20px;font-weight:800;margin-top:8px;}
+  .badge.already{background:var(--mint);color:#fff;} .badge.just{background:var(--sun);color:var(--ink);} .badge.not{background:var(--ink);color:#fff;}
+  .big-btn{width:100%;margin-top:6px;border:2px solid var(--ink);border-radius:14px;padding:15px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--mint);color:#fff;box-shadow:0 4px 0 var(--ink);}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .big-btn:disabled{opacity:.4;box-shadow:none;}
+  .big-btn.alt{background:var(--card);color:var(--ink);}
+  .say-box{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:12px 14px;font-size:24px;line-height:1.35;font-weight:700;margin:4px 0 10px;}
+  .say-box small{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--tomato-d);font-weight:800;margin-bottom:4px;}
+  .opts{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;}
+  .opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font:700 21px/1.25 'Inter',sans-serif;text-align:left;cursor:pointer;color:var(--ink);}
+  .opt:active{background:var(--sun-l);}
+  .opt.wrong{background:var(--bad-l);border-color:var(--bad);color:#7e2e24;text-decoration:line-through;pointer-events:none;}
+  .opt.right{background:var(--mint);border-color:var(--mint);color:#fff;pointer-events:none;}
+  .msg{font-size:18px;font-weight:700;margin-top:10px;line-height:1.35;}
+  .msg.bad{color:var(--bad);} .msg.good{color:#0b5a4d;}
+
+  .tray{min-height:62px;background:#fff;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
+  .tray.ok{border:2px solid var(--mint);background:var(--mint-l);}
+  .tray.bad{border-color:var(--bad);background:var(--bad-l);}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+  .w{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:9px 13px;font:700 21px 'Inter',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);}
+  .w:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink);}
+  .w.used{visibility:hidden;}
+  .tray .w{background:var(--sun-l);}
+  .tray.ok .w{background:var(--mint);color:#fff;border-color:var(--mint);box-shadow:none;pointer-events:none;}
+  .reset{background:none;border:none;color:var(--muted);font:600 15px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:4px 2px;}
+
+  .m-role{flex:0 0 92px;font-size:13px;font-weight:800;color:#fff;border-radius:999px;padding:5px 0;text-align:center;margin-top:3px;}
+  .m-role.a{background:var(--tomato);} .m-role.b{background:var(--mint);}
+  .tmpl{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:8px 12px 12px;margin:10px 0 4px;}
+  .tmpl .lab{margin:0 0 2px;}
+  .swap{margin-top:12px;font-size:17px;font-weight:700;color:var(--muted);}
+  .step-head .sub{font-size:15px;font-weight:600;opacity:.95;margin-top:3px;}
+  .say-box .m-line{font-size:19px;}
+  .tcard{width:100%;border-collapse:collapse;font-size:19px;margin-top:6px;}
+  .tcard td{padding:7px 4px;border-top:1px dashed #cfe5df;font-weight:700;} .tcard td:last-child{text-align:right;font-weight:800;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  .chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-size:18px;font-weight:700;}
+  .help{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:2px 0 14px;font-size:17px;color:var(--muted);line-height:1.4;}
+  .help b{color:var(--ink);}
+  .nav{display:flex;gap:12px;padding:6px 16px 28px;}
+  .btn{flex:1;border:2px solid var(--ink);border-radius:14px;padding:16px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--tomato);color:#fff;box-shadow:0 5px 0 var(--ink);}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .btn:disabled{opacity:.35;box-shadow:none;transform:none;}
+  .btn.ghost{background:var(--card);color:var(--ink);}
+
+  #screen-finish{align-items:center;justify-content:center;text-align:center;padding:30px 20px;gap:16px;}
+  .fin-card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;width:100%;max-width:400px;text-align:left;box-shadow:0 5px 0 var(--ink);}
+  .fin-card .ex{font-size:22px;line-height:1.45;font-weight:600;margin-top:6px;}
+  .fin-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:400px;}
+
+  .step-head.sort{background:var(--ink);}
+  .tc{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:9px 13px;margin:5px 6px 0 0;font:700 19px/1.2 'Inter',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);text-align:left;}
+  .tc .e{font-size:22px;}
+  .tc.sel{background:var(--sun);outline:3px solid var(--ink);transform:translateY(-2px);}
+  .tc.ro{box-shadow:none;border-color:var(--line);font-size:18px;cursor:default;padding:7px 11px;}
+  .pool{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:8px 8px 12px;margin-bottom:12px;min-height:70px;}
+  .pool.hot{border-color:var(--ink);background:#fff;}
+  .pool .hint{font-size:17px;color:var(--muted);font-weight:600;padding:8px 6px 0;}
+  .sbox{border:2px solid var(--ink);border-radius:14px;padding:10px 8px 12px;margin-bottom:12px;min-height:96px;}
+  .sbox.b0{background:#fbe3dc;} .sbox.b1{background:var(--sun-l);} .sbox.b2{background:var(--mint-l);}
+  .sbox.hot{outline:4px dashed var(--ink);outline-offset:2px;}
+  .sbox h4{margin:0 4px;font:800 21px 'Bricolage Grotesque','Inter',sans-serif;display:flex;justify-content:space-between;align-items:baseline;}
+  .sbox h4 small{font:700 16px 'Inter',sans-serif;color:var(--muted);}
+  .sbox .hint{font-size:17px;color:var(--muted);font-weight:600;padding:8px 4px 0;}
+  .count{font-size:22px;font-weight:800;text-align:center;margin:2px 0 8px;}
+  .choice3{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;}
+  .choice3 button{border:2px solid var(--ink);border-radius:14px;padding:14px;font:800 20px 'Inter',sans-serif;text-align:left;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);}
+  .choice3 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .choice3 button.picked{background:var(--ink);color:#fff;box-shadow:none;}
+  .choice3.locked button{pointer-events:none;}
+  .choice3.locked button:not(.picked){opacity:.45;}
+  .react{display:flex;gap:10px;align-items:flex-start;font-size:22px;font-weight:800;line-height:1.3;margin:8px 0;}
+  .tick{display:inline-block;border-radius:999px;padding:3px 12px;font-size:17px;font-weight:800;}
+  .tick.y{background:var(--mint);color:#fff;} .tick.n{background:var(--tomato);color:#fff;}
+  .rtab{width:100%;border-collapse:collapse;font-size:18px;}
+  .rtab td{padding:8px 3px;border-top:1px dashed var(--line);font-weight:700;vertical-align:middle;}
+  .rtab tr:first-child td{border-top:none;}
+  .rtab .who{color:var(--muted);font-size:15px;font-weight:700;display:block;}
+  .rd{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;}
+  .intro-lines{font-size:19px;font-weight:600;color:var(--muted);margin:0 0 10px;line-height:1.4;}
+
+  #app.wide{max-width:980px;}
+  .menu{display:flex;flex-direction:column;gap:14px;width:100%;max-width:420px;}
+  .menu .role-card .role-letter{background:var(--ink);font-size:20px;}
+  .menu .role-card:nth-child(2) .role-letter{background:var(--tomato);}
+  .menu .role-name{font-size:23px;}
+  #screen-class{padding:0 16px 24px;}
+  .rules{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:6px 0 14px;font-size:19px;line-height:1.45;font-weight:600;}
+  .rules summary{cursor:pointer;font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);}
+  .rules li{margin:6px 0;}
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  .team{border:3px solid var(--ink);border-radius:18px;padding:12px 10px;text-align:center;box-shadow:0 5px 0 var(--ink);}
+  .team.r{background:#fbe3dc;} .team.g{background:var(--mint-l);}
+  .team .nm{font:800 clamp(20px,3.4vw,30px) 'Bricolage Grotesque','Inter',sans-serif;}
+  .team .sc{font:800 clamp(64px,13vw,120px)/1 'Bricolage Grotesque','Inter',sans-serif;}
+  .team.pop{animation:pop .5s;}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+  .tv{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:22px 16px 18px;text-align:center;box-shadow:0 6px 0 var(--ink);margin-bottom:14px;}
+  .tv .cn{font-size:20px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+  .tv .big{font:800 clamp(52px,12vw,124px)/1.05 'Bricolage Grotesque','Inter',sans-serif;margin:12px 0 10px;}
+  .tv .big span{background:linear-gradient(transparent 62%, var(--sun) 62%);padding:0 6px;}
+  .timer{font:800 clamp(40px,8vw,72px)/1 'Bricolage Grotesque','Inter',sans-serif;margin:6px 0;}
+  .timer.low{color:var(--bad);}
+  .exbox{font-size:clamp(22px,3.2vw,32px);font-weight:700;background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:10px 14px;margin:10px auto 0;max-width:720px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3 .span2{grid-column:1/3;}
+  .award{border:3px solid var(--ink);border-radius:16px;padding:18px 8px;font:800 clamp(22px,3.6vw,32px) 'Inter',sans-serif;cursor:pointer;color:#fff;box-shadow:0 5px 0 var(--ink);}
+  .award:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .award.r{background:var(--tomato);} .award.g{background:var(--mint);} .award.n{background:var(--card);color:var(--ink);}
+  .small-btn{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px 16px;font:800 20px 'Inter',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);}
+  .tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+  #classEnd{text-align:center;}
+  .stems{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;}
+  .stem{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:20px;font-weight:800;}
+  .frame{font-size:24px;line-height:1.4;font-weight:700;margin:2px 0 10px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="screen-home" class="screen active">
+    <div class="eyebrow">Present perfect</div>
+    <h1 class="title display">TIME<br>EXPRESSIONS</h1>
+    <p class="subtitle">Part 1: race as a team. Part 2: talk with a partner.</p>
+    <div class="menu">
+      <button class="role-card" id="goClass" type="button"><div class="role-letter display">1</div><div><div class="role-name">Class game</div><div class="role-desc">Two teams · teacher’s screen</div></div></button>
+      <button class="role-card" id="goPairs" type="button"><div class="role-letter display">2</div><div><div class="role-name">Pairs</div><div class="role-desc">Say · follow-up · extra info · phones</div></div></button>
+    </div>
+  </section>
+
+  <section id="screen-class" class="screen">
+    <div class="topbar"><span class="role-pill">Part 1 · Class game</span><span class="frame-text"></span><button class="link-btn" id="cHome" type="button">home</button></div>
+    <details class="rules"><summary>How to play</summary>
+      <ol><li>Two teams. One student from each team comes to the front.</li>
+      <li>Show the time expression. Both students race to say a <b>full sentence</b> with it.</li>
+      <li>First correct sentence = <b>1 point</b>. A grammar mistake = out for that card.</li>
+      <li>30 seconds. If nobody makes a good sentence: no point.</li></ol></details>
+    <div id="classPlay">
+      <div class="board">
+        <div class="team r" id="teamR"><div class="nm">Red team</div><div class="sc" id="scR">0</div></div>
+        <div class="team g" id="teamG"><div class="nm">Green team</div><div class="sc" id="scG">0</div></div>
+      </div>
+      <div class="tv">
+        <div class="cn" id="cardNo"></div>
+        <div class="big"><span id="cardWord"></span></div>
+        <div class="timer" id="timer">30</div>
+        <div class="tools"><button class="small-btn" id="tStart" type="button">▶ Start 30 s</button><button class="small-btn" id="exBtn" type="button">Teacher example</button></div>
+        <div id="exBox"></div>
+      </div>
+      <div class="row3">
+        <button class="award r" id="awR" type="button">Red +1</button>
+        <button class="award g" id="awG" type="button">Green +1</button>
+        <button class="award n span2" id="awN" type="button">No point · next card</button>
+      </div>
+      <div class="tools" style="margin-top:14px"><button class="link-btn" id="undo" type="button">undo last card</button></div>
+    </div>
+    <div id="classEnd" style="display:none">
+      <div class="step-head sort" style="margin-top:8px"><div class="sn">All cards used</div><div class="st display" id="winner"></div></div>
+      <div class="board"><div class="team r"><div class="nm">Red team</div><div class="sc" id="endR"></div></div><div class="team g"><div class="nm">Green team</div><div class="sc" id="endG"></div></div></div>
+      <div class="fin-btns" style="max-width:none">
+        <button class="btn" id="toPairs" type="button">Go to Part 2 → Pairs</button>
+        <button class="btn ghost" id="cAgain" type="button">Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-role" class="screen" style="align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:20px;">
+    <div class="eyebrow">Part 2 · Pairs</div>
+    <h1 class="title display">CHOOSE<br>YOUR ROLE</h1>
+    <div class="role-grid">
+      <button class="role-card" id="pickA" type="button"><div class="role-letter display">A</div><div><div class="role-name">Student A</div><div class="role-desc">You say a sentence first</div></div></button>
+      <button class="role-card" id="pickB" type="button"><div class="role-letter display">B</div><div><div class="role-name">Student B</div><div class="role-desc">You ask a follow-up first</div></div></button>
+    </div>
+    <button class="link-btn" id="rHome" type="button">back</button>
+  </section>
+
+  <section id="screen-model" class="screen">
+    <div class="topbar"><span class="role-pill" id="mPill"></span><span class="frame-text">Before you talk</span><button class="link-btn" id="mSwitch" type="button">switch</button></div>
+    <div class="wrap" style="padding-top:8px">
+      <div class="step-head sort"><div class="sn">Part 2 · Pairs</div><div class="st display">READ THE MODEL</div><div class="sub">Student A reads A. Student B reads B. Then swap.</div></div>
+      <div class="card" id="mCard"></div>
+    </div>
+    <div class="nav"><button class="btn" id="mStart" type="button">Start →</button></div>
+  </section>
+
+  <section id="screen-play" class="screen">
+    <div class="topbar"><span class="role-pill" id="rolePill"></span><span class="frame-text" id="roundText"></span><button class="link-btn" id="switchBtn" type="button">switch</button></div>
+    <div class="dots" id="dots"></div>
+    <div class="wrap">
+      <details class="model" id="model"><summary>Model conversation</summary><div id="modelLines"></div></details>
+      <div id="stage"></div>
+    </div>
+    <div class="nav"><button class="btn" id="nextBtn" type="button" disabled>Next →</button></div>
+  </section>
+
+  <section id="screen-finish" class="screen" style="align-items:center;justify-content:center;text-align:center;padding:30px 20px;gap:16px;">
+    <div class="eyebrow">All rounds done</div>
+    <h1 class="title display">GREAT<br>TALKING!</h1>
+    <div class="fin-card"><div class="lab">Tell the class</div><div>Tell the class one thing about your partner.</div>
+      <div class="ex">My partner has … for … .<br>She / He has … since … .</div></div>
+    <div class="fin-btns"><button class="btn ghost" id="againBtn" type="button">Play again</button><button class="btn ghost" id="homeBtn" type="button">Home</button></div>
+  </section>
+</div>
+
+<script>
+const hl = t => `<span class="hl">${t}</span>`;
+const $ = id => document.getElementById(id);
+const other = r => r === 'A' ? 'B' : 'A';
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); $('app').classList.toggle('wide', id === 'screen-class'); window.scrollTo(0, 0); }
+const L = (who, html) => `<div class="m-line"><span class="m-role ${who.toLowerCase()}">Student ${who}</span><span>${html}</span></div>`;
+
+/* ---------- PART 1: class game ---------- */
+const CARDS = [
+  ['twice','I have been to Tokyo twice.'], ['for','I have lived here for ten years.'], ['never','I have never eaten durian.'],
+  ['for the past year','I have studied English for the past year.'], ['once','I have met a famous person once.'],
+  ['in the last month','I have watched five movies in the last month.'], ['yet','I haven’t finished my homework yet.'],
+  ['already','I have already eaten lunch.'], ['just','I have just arrived.'], ['up to now','Up to now, I have visited three countries.'],
+  ['since','I have played tennis since I was ten.'], ['three times','I have seen that movie three times.'],
+  ['so far','I have enjoyed this class so far.'], ['this month','I have been busy this month.'],
+  ['in the last year','I have grown a lot in the last year.'], ['lately','I have been tired lately.'],
+  ['in the last week','I have eaten ramen twice in the last week.'], ['recently','I have started a new hobby recently.'],
+  ['this week','I have studied every day this week.'], ['ever','Have you ever been to Hokkaido?']
+];
+let deck = [], ci = 0, score = { r:0, g:0 }, hist = [], tmr = null, tleft = 30;
+function newGame(){ deck = shuffle(CARDS); ci = 0; score = { r:0, g:0 }; hist = []; stopTimer(); $('classPlay').style.display = ''; $('classEnd').style.display = 'none'; drawCard(); }
+function stopTimer(){ clearInterval(tmr); tmr = null; tleft = 30; $('timer').textContent = '30'; $('timer').classList.remove('low'); $('tStart').textContent = '▶ Start 30 s'; }
+function drawCard(){
+  $('cardNo').textContent = 'Card ' + (ci + 1) + ' of ' + deck.length;
+  $('cardWord').textContent = deck[ci][0]; $('exBox').innerHTML = '';
+  $('scR').textContent = score.r; $('scG').textContent = score.g; stopTimer();
+}
+$('tStart').addEventListener('click', () => {
+  if (tmr){ stopTimer(); return; }
+  tleft = 30; $('tStart').textContent = '■ Reset';
+  tmr = setInterval(() => { tleft--; $('timer').textContent = tleft > 0 ? tleft : 'Time!'; $('timer').classList.toggle('low', tleft <= 10); if (tleft <= 0){ clearInterval(tmr); tmr = null; $('tStart').textContent = '▶ Start 30 s'; } }, 1000);
+});
+$('exBtn').addEventListener('click', () => { $('exBox').innerHTML = `<div class="exbox">${deck[ci][1]}</div>`; });
+function award(team){
+  if (team) { score[team]++; const el = $(team === 'r' ? 'teamR' : 'teamG'); $('sc' + team.toUpperCase()).textContent = score[team]; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  hist.push(team); ci++;
+  if (ci >= deck.length){ stopTimer(); endGame(); return; }
+  setTimeout(drawCard, team ? 450 : 0);
+}
+function endGame(){
+  $('classPlay').style.display = 'none'; $('classEnd').style.display = '';
+  $('endR').textContent = score.r; $('endG').textContent = score.g;
+  $('winner').textContent = score.r === score.g ? 'IT’S A DRAW!' : (score.r > score.g ? 'RED TEAM WINS!' : 'GREEN TEAM WINS!');
+}
+$('awR').addEventListener('click', () => award('r'));
+$('awG').addEventListener('click', () => award('g'));
+$('awN').addEventListener('click', () => award(null));
+$('undo').addEventListener('click', () => {
+  if (!hist.length) return;
+  const t = hist.pop(); if (t) score[t]--; ci = Math.max(0, ci - 1); $('classPlay').style.display = ''; $('classEnd').style.display = 'none'; drawCard();
+});
+$('cAgain').addEventListener('click', newGame);
+$('goClass').addEventListener('click', () => { newGame(); show('screen-class'); });
+$('cHome').addEventListener('click', () => { stopTimer(); show('screen-home'); });
+
+/* ---------- PART 2: pairs ---------- */
+/* w = time expression, frame = where it goes in the sentence, idea = what to talk about, ex = example sentence / follow-up / answer */
+const P2 = {
+  A: [
+    { w:'for the past year', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('for the past year')}.`, idea:'a hobby, a club or a job',
+      ex:{ s:'I have played in the brass band for the past year.', q:'What instrument do you play?', a:'I play the trumpet because my brother plays it, and it’s louder than the flute.' } },
+    { w:'twice', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('twice')}.`, idea:'a place you have visited',
+      ex:{ s:'I have been to Fukuoka twice.', q:'Who did you go with?', a:'I went with my cousin because she lives there, and we shopped all day.' } },
+    { w:'since', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('since')} … .`, idea:'something you started a long time ago',
+      ex:{ s:'I have wanted a dog since I was ten.', q:'What kind of dog do you want?', a:'I want a Shiba because they’re cute, and they’re smaller than Labradors.' } },
+    { w:'lately', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('lately')}.`, idea:'something new in your life',
+      ex:{ s:'I have been watching a lot of baseball lately.', q:'Which team do you like?', a:'I like the Hawks because they’re strong, and my dad is a big fan.' } },
+    { w:'in the last month', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('in the last month')}.`, idea:'books, movies, games or trips',
+      ex:{ s:'I have read three books in the last month.', q:'What was your favorite?', a:'My favorite was a mystery novel because the ending was surprising, and it was shorter than the others.' } },
+    { w:'never', frame:`I ${hl('have')} ${hl('never')} ${hl('[past participle]')} … .`, idea:'something you want to try',
+      ex:{ s:'I have never eaten durian.', q:'Why not?', a:'I don’t want to try it because I heard it smells terrible, but maybe I’ll try it someday.' } }
+  ],
+  B: [
+    { w:'this week', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('this week')}.`, idea:'something you did a lot',
+      ex:{ s:'I have practiced the piano every day this week.', q:'What song are you practicing?', a:'I’m practicing a song by my favorite band because I want to play it at the school festival, and it’s not too difficult.' } },
+    { w:'for', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('for')} … .`, idea:'a friend, a pet or something you own',
+      ex:{ s:'I have known my best friend for ten years.', q:'How did you meet?', a:'We met in elementary school because we lived near each other, and we sat together in class.' } },
+    { w:'three times', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('three times')}.`, idea:'a movie, a place or a food',
+      ex:{ s:'I have watched that movie three times.', q:'Why do you like it?', a:'I like it because the music is great, and the story is funnier than other movies.' } },
+    { w:'already', frame:`I ${hl('have')} ${hl('already')} ${hl('[past participle]')} … .`, idea:'something you finished today',
+      ex:{ s:'I have already finished my homework.', q:'What was the hardest part?', a:'The hardest part was math because the questions were long, and I needed some help.' } },
+    { w:'so far', frame:`I ${hl('have')} ${hl('[past participle]')} … ${hl('so far')}.`, idea:'school, a class or a club',
+      ex:{ s:'I have enjoyed this class so far.', q:'What do you like the most?', a:'I like speaking activities because they are fun, and I can talk to my friends.' } },
+    { w:'just', frame:`I ${hl('have')} ${hl('just')} ${hl('[past participle]')} … .`, idea:'something new that began a short time ago',
+      ex:{ s:'I have just started a new part-time job.', q:'Where do you work?', a:'I work at a bakery because it’s close to my school, and the bread is delicious.' } }
+  ]
+};
+const FU = ['What … ?', 'Where … ?', 'Who … ?', 'Why … ?', 'How often … ?'];
+const MODEL = `<div class="tmpl"><div class="lab">Template</div>
+  ${L('A', `I ${hl('have')} ${hl('[past participle]')} … ${hl('[time expression]')}.`)}
+  ${L('B', `[What / Where / Who / Why] … ?`)}
+  ${L('A', `[Answer] ${hl('because')} … , ${hl('and')} … .`)}</div>
+  <div class="lab" style="margin-top:12px">Example 1</div>
+  ${L('A', `I ${hl('have')} gone to the gym twice a week ${hl('for the past year')}.`)}
+  ${L('B', `What gym do you go to?`)}
+  ${L('A', `I go to Life Fit ${hl('because')} it’s near my house, ${hl('and')} it’s cheaper than Anytime Fitness.`)}
+  <div class="lab" style="margin-top:12px">Example 2</div>
+  ${L('A', `I ${hl('have')} practiced the piano every day ${hl('this week')}.`)}
+  ${L('B', `What song are you practicing?`)}
+  ${L('A', `I’m practicing a song by my favorite band ${hl('because')} I want to play it at the school festival, ${hl('and')} it’s not too difficult.`)}
+  <div class="swap">Then swap: Student B says a sentence, Student A asks.</div>`;
+const ROUNDS = 6;
+let role = null, round = 0, part = 0, stepDone = false;
+function pickRole(r){ role = r; round = 0; part = 0; $('mPill').textContent = 'Student ' + r; $('mCard').innerHTML = MODEL; show('screen-model'); }
+$('goPairs').addEventListener('click', () => show('screen-role'));
+$('toPairs').addEventListener('click', () => show('screen-role'));
+$('pickA').addEventListener('click', () => pickRole('A'));
+$('pickB').addEventListener('click', () => pickRole('B'));
+$('rHome').addEventListener('click', () => show('screen-home'));
+$('mStart').addEventListener('click', () => { $('modelLines').innerHTML = MODEL; $('model').open = true; round = 0; part = 0; show('screen-play'); render(); });
+/* A says first in part 1; B says first in part 2 of each round?  No: part 1 = Student A says, part 2 = Student B says. */
+function speaker(){ return part === 0 ? 'A' : 'B'; }
+function setNext(on){ stepDone = on; $('nextBtn').disabled = !on; }
+$('nextBtn').addEventListener('click', () => {
+  if (!stepDone) return;
+  if (part === 0) part = 1; else { part = 0; round++; if (round >= ROUNDS){ show('screen-finish'); return; } }
+  if (round > 0 || part > 0) $('model').open = false;
+  render();
+});
+function render(){
+  setNext(false);
+  $('rolePill').textContent = 'Student ' + role; $('roundText').textContent = 'Round ' + (round + 1) + ' of ' + ROUNDS;
+  $('dots').innerHTML = Array.from({ length: ROUNDS }, (_, i) => `<span class="dot${i < round ? ' done' : ''}${i === round ? ' current' : ''}"></span>`).join('');
+  $('nextBtn').textContent = (round === ROUNDS - 1 && part === 1) ? 'Finish →' : 'Next →';
+  const sp = speaker(), o = other(sp), it = P2[sp][round], pl = 'Part ' + (part + 1) + ' of 2', stage = $('stage');
+  if (role === sp){
+    stage.innerHTML = `<div class="step-head ask"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU SAY</div><div class="sub">Student ${o} asks a follow-up</div></div>
+      <div class="card">
+        <p class="lab">Make a sentence about you</p>
+        <p class="cue">${hl(it.w)}</p>
+        <div class="frame">${it.frame}</div>
+        <p class="instr" style="margin-bottom:4px">Idea: ${it.idea}.</p>
+        <button class="big-btn alt" id="showEx" type="button">Need help? See an example</button><div id="pExBox"></div>
+        <div class="say-box" style="margin-top:14px"><small>Then answer Student ${o}’s question</small>Give the answer <b>and extra information</b>:
+          <div class="stems" style="margin-top:8px"><span class="stem">because …</span><span class="stem">and …</span><span class="stem">but …</span></div></div>
+        <button class="big-btn" id="done" type="button">We talked ✓</button>
+      </div>`;
+    $('showEx').addEventListener('click', () => { $('pExBox').innerHTML = `<div class="say-box" style="margin-top:10px"><small>For example</small>${it.ex.s}</div>`; $('showEx').style.display = 'none'; });
+  } else {
+    stage.innerHTML = `<div class="step-head ans"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU ASK</div><div class="sub">Student ${sp} says a sentence first</div></div>
+      <div class="card">
+        <p class="instr">Student ${sp} has the time expression <span class="hl">${it.w}</span>. <span class="hl">Listen</span> to the sentence. Then ask a <b>follow-up question</b>.</p>
+        <div class="say-box"><small>Use a stem</small><div class="stems" style="margin-top:4px">${FU.map(f => `<span class="stem">${f}</span>`).join('')}</div></div>
+        <button class="big-btn alt" id="showEx" type="button">Need help? See an example</button><div id="pExBox"></div>
+        <p class="instr" style="margin-top:14px">Listen to the answer. Did Student ${sp} add <b>extra information</b>?</p>
+        <button class="big-btn" id="done" type="button">We talked ✓</button>
+      </div>
+      <div class="help"><b>Didn’t understand?</b> Say: “Sorry? Could you say that again?”</div>`;
+    $('showEx').addEventListener('click', () => { $('pExBox').innerHTML = `<div class="say-box" style="margin-top:10px"><small>For example</small>${it.ex.q}</div>`; $('showEx').style.display = 'none'; });
+  }
+  $('done').addEventListener('click', () => { $('done').disabled = true; setNext(true); });
+}
+$('switchBtn').addEventListener('click', () => show('screen-role')); $('mSwitch').addEventListener('click', () => show('screen-role'));
+$('againBtn').addEventListener('click', () => pickRole(role)); $('homeBtn').addEventListener('click', () => show('screen-home'));
+</script>
+</body>
+</html>

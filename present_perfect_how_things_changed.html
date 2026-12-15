@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>How have things changed? · present perfect + used to</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fff6e3; --card:#fffdf6; --ink:#1d2b3a; --muted:#6b7480; --line:#e6d8b6;
+    --tomato:#e8543a; --tomato-d:#b73a24; --mint:#14907c; --mint-l:#d6f1ea; --sun:#ffc94d; --sun-l:#fff0c2;
+    --bad:#b73a24; --bad-l:#f6dcd5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);background-image:linear-gradient(rgba(29,43,58,.045) 1px, transparent 1px);background-size:100% 34px;
+    color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:20px;min-height:100vh;-webkit-tap-highlight-color:transparent;}
+  .display{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  .screen{display:none;flex:1;flex-direction:column;}
+  .screen.active{display:flex;}
+  b,strong{font-weight:800;}
+  .hl{background:linear-gradient(transparent 58%, var(--sun) 58%);font-weight:800;padding:0 2px;}
+  .lab{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);margin:0 0 6px;}
+
+  #screen-home{align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:20px;}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);background:var(--sun);padding:6px 14px;border-radius:999px;}
+  h1.title{font-size:clamp(40px,12vw,56px);line-height:1;margin:0;letter-spacing:-.01em;}
+  .subtitle{font-size:20px;line-height:1.4;color:var(--muted);margin:0;max-width:380px;font-weight:500;}
+  .how{width:100%;max-width:380px;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:12px 16px;box-shadow:0 5px 0 var(--ink);}
+  .how div{display:flex;gap:12px;align-items:flex-start;margin:8px 0;font-size:18px;line-height:1.35;font-weight:600;}
+  .how .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--sun);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;margin-top:1px;}
+  .role-grid{display:flex;flex-direction:column;gap:14px;width:100%;max-width:380px;}
+  .role-card{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;cursor:pointer;box-shadow:0 5px 0 var(--ink);color:var(--ink);font:inherit;}
+  .role-card:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .role-letter{flex:0 0 56px;height:56px;border-radius:50%;background:var(--tomato);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;}
+  .role-card:nth-child(2) .role-letter{background:var(--mint);}
+  .role-name{font-size:22px;font-weight:800;}
+  .role-desc{font-size:16px;color:var(--muted);font-weight:500;margin-top:1px;}
+  .home-note{font-size:15px;color:var(--muted);margin:0;max-width:340px;line-height:1.45;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;gap:8px;}
+  .role-pill{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;}
+  .frame-text{font-size:16px;font-weight:800;color:var(--tomato-d);text-align:center;flex:1;}
+  .link-btn{background:none;border:none;color:var(--muted);font:600 15px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:6px 4px;}
+  .dots{display:flex;gap:6px;padding:2px 16px 12px;}
+  .dot{flex:1;height:9px;border-radius:99px;background:#eadfc3;}
+  .dot.done{background:var(--mint);} .dot.current{background:var(--tomato);}
+  .wrap{padding:0 16px 8px;flex:1;}
+
+  details.model{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;}
+  details.model summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--tomato-d);}
+  details.model summary::-webkit-details-marker{display:none;}
+  details.model summary::after{content:"hide";font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted);text-decoration:underline;font-weight:600;}
+  details.model:not([open]) summary::after{content:"show";}
+  .m-line{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:19px;line-height:1.4;font-weight:500;}
+  .m-who{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;}
+  .m-who.a{background:var(--tomato);} .m-who.b{background:var(--mint);}
+
+  .step-head{border-radius:14px;padding:12px 16px;margin-bottom:12px;color:#fff;}
+  .step-head.ask{background:var(--tomato);} .step-head.ans{background:var(--mint);}
+  .step-head .sn{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.92;}
+  .step-head .st{font-size:28px;line-height:1.1;}
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;margin-bottom:12px;}
+  .instr{font-size:19px;line-height:1.4;margin:0 0 12px;font-weight:600;}
+  .instr small{display:block;font-size:16px;color:var(--muted);font-weight:500;margin-top:4px;}
+  .cue{font-size:34px;line-height:1.15;font-weight:800;margin:0 0 12px;}
+  .persona{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:800;margin-bottom:10px;}
+  .fact{background:var(--mint-l);border:2px solid var(--mint);border-radius:12px;padding:14px;margin:0 0 12px;}
+  .fact .job{font-size:30px;font-weight:800;line-height:1.15;}
+  .fact .info{font-size:22px;font-weight:700;margin-top:6px;color:#0b5a4d;}
+  .badge{display:inline-block;border-radius:999px;padding:7px 16px;font-size:20px;font-weight:800;margin-top:8px;}
+  .badge.already{background:var(--mint);color:#fff;} .badge.just{background:var(--sun);color:var(--ink);} .badge.not{background:var(--ink);color:#fff;}
+  .big-btn{width:100%;margin-top:6px;border:2px solid var(--ink);border-radius:14px;padding:15px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--mint);color:#fff;box-shadow:0 4px 0 var(--ink);}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .big-btn:disabled{opacity:.4;box-shadow:none;}
+  .big-btn.alt{background:var(--card);color:var(--ink);}
+  .say-box{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:12px 14px;font-size:24px;line-height:1.35;font-weight:700;margin:4px 0 10px;}
+  .say-box small{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--tomato-d);font-weight:800;margin-bottom:4px;}
+  .opts{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;}
+  .opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font:700 21px/1.25 'Inter',sans-serif;text-align:left;cursor:pointer;color:var(--ink);}
+  .opt:active{background:var(--sun-l);}
+  .opt.wrong{background:var(--bad-l);border-color:var(--bad);color:#7e2e24;text-decoration:line-through;pointer-events:none;}
+  .opt.right{background:var(--mint);border-color:var(--mint);color:#fff;pointer-events:none;}
+  .msg{font-size:18px;font-weight:700;margin-top:10px;line-height:1.35;}
+  .msg.bad{color:var(--bad);} .msg.good{color:#0b5a4d;}
+
+  .tray{min-height:62px;background:#fff;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
+  .tray.ok{border:2px solid var(--mint);background:var(--mint-l);}
+  .tray.bad{border-color:var(--bad);background:var(--bad-l);}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+  .w{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:9px 13px;font:700 21px 'Inter',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);}
+  .w:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink);}
+  .w.used{visibility:hidden;}
+  .tray .w{background:var(--sun-l);}
+  .tray.ok .w{background:var(--mint);color:#fff;border-color:var(--mint);box-shadow:none;pointer-events:none;}
+  .reset{background:none;border:none;color:var(--muted);font:600 15px 'Inter',sans-serif;text-decoration:underline;cursor:pointer;padding:4px 2px;}
+
+  .m-role{flex:0 0 92px;font-size:13px;font-weight:800;color:#fff;border-radius:999px;padding:5px 0;text-align:center;margin-top:3px;}
+  .m-role.a{background:var(--tomato);} .m-role.b{background:var(--mint);}
+  .tmpl{background:var(--sun-l);border:2px dashed var(--sun);border-radius:12px;padding:8px 12px 12px;margin:10px 0 4px;}
+  .tmpl .lab{margin:0 0 2px;}
+  .swap{margin-top:12px;font-size:17px;font-weight:700;color:var(--muted);}
+  .step-head .sub{font-size:15px;font-weight:600;opacity:.95;margin-top:3px;}
+  .say-box .m-line{font-size:19px;}
+  .tcard{width:100%;border-collapse:collapse;font-size:19px;margin-top:6px;}
+  .tcard td{padding:7px 4px;border-top:1px dashed #cfe5df;font-weight:700;} .tcard td:last-child{text-align:right;font-weight:800;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  .chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-size:18px;font-weight:700;}
+  .help{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:2px 0 14px;font-size:17px;color:var(--muted);line-height:1.4;}
+  .help b{color:var(--ink);}
+  .nav{display:flex;gap:12px;padding:6px 16px 28px;}
+  .btn{flex:1;border:2px solid var(--ink);border-radius:14px;padding:16px;font:800 20px 'Inter',sans-serif;cursor:pointer;background:var(--tomato);color:#fff;box-shadow:0 5px 0 var(--ink);}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+  .btn:disabled{opacity:.35;box-shadow:none;transform:none;}
+  .btn.ghost{background:var(--card);color:var(--ink);}
+
+  #screen-finish{align-items:center;justify-content:center;text-align:center;padding:30px 20px;gap:16px;}
+  .fin-card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;width:100%;max-width:400px;text-align:left;box-shadow:0 5px 0 var(--ink);}
+  .fin-card .ex{font-size:22px;line-height:1.45;font-weight:600;margin-top:6px;}
+  .fin-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:400px;}
+
+  .step-head.sort{background:var(--ink);}
+  .tc{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:9px 13px;margin:5px 6px 0 0;font:700 19px/1.2 'Inter',sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);text-align:left;}
+  .tc .e{font-size:22px;}
+  .tc.sel{background:var(--sun);outline:3px solid var(--ink);transform:translateY(-2px);}
+  .tc.ro{box-shadow:none;border-color:var(--line);font-size:18px;cursor:default;padding:7px 11px;}
+  .pool{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:8px 8px 12px;margin-bottom:12px;min-height:70px;}
+  .pool.hot{border-color:var(--ink);background:#fff;}
+  .pool .hint{font-size:17px;color:var(--muted);font-weight:600;padding:8px 6px 0;}
+  .sbox{border:2px solid var(--ink);border-radius:14px;padding:10px 8px 12px;margin-bottom:12px;min-height:96px;}
+  .sbox.b0{background:#fbe3dc;} .sbox.b1{background:var(--sun-l);} .sbox.b2{background:var(--mint-l);}
+  .sbox.hot{outline:4px dashed var(--ink);outline-offset:2px;}
+  .sbox h4{margin:0 4px;font:800 21px 'Bricolage Grotesque','Inter',sans-serif;display:flex;justify-content:space-between;align-items:baseline;}
+  .sbox h4 small{font:700 16px 'Inter',sans-serif;color:var(--muted);}
+  .sbox .hint{font-size:17px;color:var(--muted);font-weight:600;padding:8px 4px 0;}
+  .count{font-size:22px;font-weight:800;text-align:center;margin:2px 0 8px;}
+  .choice3{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;}
+  .choice3 button{border:2px solid var(--ink);border-radius:14px;padding:14px;font:800 20px 'Inter',sans-serif;text-align:left;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);}
+  .choice3 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .choice3 button.picked{background:var(--ink);color:#fff;box-shadow:none;}
+  .choice3.locked button{pointer-events:none;}
+  .choice3.locked button:not(.picked){opacity:.45;}
+  .react{display:flex;gap:10px;align-items:flex-start;font-size:22px;font-weight:800;line-height:1.3;margin:8px 0;}
+  .tick{display:inline-block;border-radius:999px;padding:3px 12px;font-size:17px;font-weight:800;}
+  .tick.y{background:var(--mint);color:#fff;} .tick.n{background:var(--tomato);color:#fff;}
+  .rtab{width:100%;border-collapse:collapse;font-size:18px;}
+  .rtab td{padding:8px 3px;border-top:1px dashed var(--line);font-weight:700;vertical-align:middle;}
+  .rtab tr:first-child td{border-top:none;}
+  .rtab .who{color:var(--muted);font-size:15px;font-weight:700;display:block;}
+  .rd{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;}
+  #screen-finish{text-align:left;justify-content:flex-start;align-items:stretch;padding:0;gap:0;} #screen-finish .count{text-align:center;}
+  .bopt{margin-top:8px;}
+  .bopt .tag{display:block;width:max-content;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px;margin-bottom:3px;font-weight:800;}
+  .rrow{padding:10px 2px;border-top:1px dashed var(--line);} .rrow:first-child{border-top:none;}
+  .rrow .tp{font-size:20px;font-weight:800;line-height:1.25;} .rrow .cmp{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:18px;font-weight:700;color:var(--muted);} .rrow .cmp b{color:var(--ink);}
+  .intro-lines{font-size:19px;font-weight:600;color:var(--muted);margin:0 0 10px;line-height:1.4;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="screen-home" class="screen active">
+    <div class="eyebrow">Present perfect · used to</div>
+    <h1 class="title display">HOW HAVE<br>THINGS<br>CHANGED?</h1>
+    <p class="subtitle">Think about the last ten years. Sort. Talk. Compare.</p>
+    <div class="how">
+      <div><span class="n">1</span><span><b>Sort</b> 12 topics into 3 boxes.</span></div>
+      <div><span class="n">2</span><span><b>Ask</b> your partner. Listen. Ask a <b>follow-up</b> question.</span></div>
+      <div><span class="n">3</span><span><b>Compare</b>. Where do you agree?</span></div>
+    </div>
+    <div class="role-grid">
+      <button class="role-card" id="pickA" type="button"><div class="role-letter display">A</div><div><div class="role-name">Student A</div><div class="role-desc">You ask first</div></div></button>
+      <button class="role-card" id="pickB" type="button"><div class="role-letter display">B</div><div><div class="role-name">Student B</div><div class="role-desc">You answer first</div></div></button>
+    </div>
+    <p class="home-note">Sort on your own. Keep your phone secret until you talk.</p>
+  </section>
+
+  <section id="screen-sort" class="screen">
+    <div class="topbar"><span class="role-pill" id="sPill"></span><span class="frame-text">Step 1 of 3</span><button class="link-btn" id="sSwitch" type="button">switch</button></div>
+    <div class="wrap" style="padding-top:8px">
+      <div class="step-head sort"><div class="sn">Sort · on your own</div><div class="st display">HOW HAVE THEY CHANGED?</div><div class="sub">Think about the last ten years.</div></div>
+      <p class="instr" style="margin-bottom:8px"><span class="hl">Tap</span> a topic. Then <span class="hl">tap</span> a box.<small>Think of a reason for each one. Tap a topic in a box to move it.</small></p>
+      <div class="pool" id="pool"></div>
+      <div id="boxes"></div>
+      <div class="count" id="sCount"></div>
+    </div>
+    <div class="nav"><button class="btn" id="sDone" type="button" disabled>Done →</button></div>
+  </section>
+
+  <section id="screen-model" class="screen">
+    <div class="topbar"><span class="role-pill" id="mPill"></span><span class="frame-text">Step 2 of 3</span><button class="link-btn" id="mSwitch" type="button">switch</button></div>
+    <div class="wrap" style="padding-top:8px">
+      <div class="step-head sort"><div class="sn">Before you talk</div><div class="st display">READ THE MODEL</div><div class="sub">Student A reads A. Student B reads B. Then swap.</div></div>
+      <div class="card" id="mCard"></div>
+    </div>
+    <div class="nav"><button class="btn" id="mStart" type="button">Start talking →</button></div>
+  </section>
+
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <span class="role-pill" id="rolePill"></span>
+      <span class="frame-text" id="roundText"></span>
+      <button class="link-btn" id="switchBtn" type="button">switch</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="wrap">
+      <details class="model" id="model"><summary>Model conversation</summary><div id="modelLines"></div></details>
+      <div id="stage"></div>
+    </div>
+    <div class="nav"><button class="btn" id="nextBtn" type="button" disabled>Next →</button></div>
+  </section>
+
+  <section id="screen-finish" class="screen">
+    <div class="topbar"><span class="role-pill" id="fPill"></span><span class="frame-text">Step 3 of 3</span><button class="link-btn" id="fSwitch" type="button">switch</button></div>
+    <div class="wrap" style="padding-top:8px">
+      <div class="step-head sort"><div class="sn">Compare</div><div class="st display">WHERE DO YOU AGREE?</div><div class="sub">✓ = you put it in the same box</div></div>
+      <div class="card"><div id="rtab"></div><div class="count" id="fCount" style="margin-top:10px"></div></div>
+      <div class="card"><p class="lab">Now talk</p>
+        <p class="instr" style="margin-bottom:6px">Put your phones together. Your partner has the <b>other 6</b> topics. Find <b>3 things</b> you both agree on.</p>
+        <div class="say-box" style="margin-bottom:0"><small>You can say</small>
+          <div class="m-line"><span class="m-role a">Student A</span><span>We both think … <span class="hl">has</span> changed a lot.</span></div>
+          <div class="m-line"><span class="m-role b">Student B</span><span>Me too! I <span class="hl">used to</span> … , but now … .</span></div></div></div>
+      <div class="card"><p class="lab">Tell the class</p><div class="ex" id="tellEx" style="font-size:22px;line-height:1.45;font-weight:600"></div></div>
+      <div class="fin-btns" style="max-width:none">
+        <button class="btn ghost" id="againBtn" type="button">Play again</button>
+        <button class="btn ghost" id="homeBtn" type="button">Switch role</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const hl = t => `<span class="hl">${t}</span>`;
+const BOXES = [
+  { name:'Changed a lot',    short:'a lot',     cls:'b0' },
+  { name:'Changed a little', short:'a little',  cls:'b1' },
+  { name:'No change',        short:'no change', cls:'b2' }
+];
+/* t = topic in a question, me = topic in an answer. fuC = follow-ups after a change, fuS = after "no change". */
+const TOPICS = [
+  { e:'🎨', t:'your hobbies', me:'my hobbies', aux:'have',
+    fuC:['What hobby have you started?','What did you use to do in your free time?'], fuS:['How long have you had the same hobby?'] },
+  { e:'📱', t:'the way you use your phone', me:'the way I use my phone', aux:'has',
+    fuC:['What app have you started using?','What did you use to do on your phone?'], fuS:['What do you mainly use your phone for?'] },
+  { e:'🤝', t:'your friendships', me:'my friendships', aux:'have',
+    fuC:['Who is a new friend you have made?','Who did you use to play with?'], fuS:['Who is your oldest friend?'] },
+  { e:'🍙', t:'the food you eat', me:'the food I eat', aux:'has',
+    fuC:['What food have you started eating?','What food did you use to hate?'], fuS:['What is your favorite food?'] },
+  { e:'🏫', t:'your school life', me:'my school life', aux:'has',
+    fuC:['What is the biggest difference?','What did you use to like about school?'], fuS:['What do you still like about school?'] },
+  { e:'👕', t:'your clothes', me:'my clothes', aux:'have',
+    fuC:['What kind of clothes have you started wearing?','What did you use to wear?'], fuS:['What is your favorite thing to wear?'] },
+  { e:'🎵', t:'the music you listen to', me:'the music I listen to', aux:'has',
+    fuC:['What music have you started listening to?','Who did you use to listen to?'], fuS:['Who is your favorite singer?'] },
+  { e:'🛍️', t:'the way you shop', me:'the way I shop', aux:'has',
+    fuC:['What have you started buying online?','Where did you use to shop?'], fuS:['Where do you usually shop?'] },
+  { e:'🙂', t:'your personality', me:'my personality', aux:'has',
+    fuC:['What were you like when you were little?','Why do you think you changed?'], fuS:['What is one thing about you that never changes?'] },
+  { e:'📺', t:'your favorite shows and videos', me:'my favorite shows and videos', aux:'have',
+    fuC:['What have you started watching?','What did you use to watch?'], fuS:['What is your favorite show?'] },
+  { e:'💇', t:'the way you look', me:'the way I look', aux:'has',
+    fuC:['What is the biggest change?','What did you use to look like?'], fuS:['Do you want to change anything?'] },
+  { e:'🚲', t:'the way you get around', me:'the way I get around', aux:'has',
+    fuC:['How do you get to school now?','How did you use to get around?'], fuS:['How do you usually get to school?'] }
+];
+const STEMS_C = ['What … have you started …ing?', 'What did you use to … ?', 'Why did you … ?'];   /* rounds 4-6: stems, not examples */
+const STEMS_S = ['How long have you … ?', 'What do you still … ?', 'Why do you still … ?'];
+const ORDER_A = [0, 2, 4, 6, 8, 10];   /* topics Student A asks about */
+const ORDER_B = [1, 3, 5, 7, 9, 11];   /* topics Student B asks about */
+const ROUNDS = 6;
+let role = null, round = 0, part = 0, stepDone = false, placed = [], sel = null, rec = {};
+const $ = id => document.getElementById(id);
+const other = r => r === 'A' ? 'B' : 'A';
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0, 0); }
+const L = (who, html) => `<div class="m-line"><span class="m-role ${who.toLowerCase()}">Student ${who}</span><span>${html}</span></div>`;
+const qOf = t => `How ${hl(t.aux)} ${t.t} ${hl('changed')} in the last ten years?`;
+const we = s => s.replace(/\bmy\b/g, 'our').replace(/\bI\b/g, 'we');
+const said = (t, b, w) => (w ? we : (x => x))(b === 2 ? `${t.me} ${t.aux === 'has' ? 'hasn’t' : 'haven’t'} changed` : `${t.me} ${t.aux} changed ${BOXES[b].short}`);
+
+const BOPT = `<div class="bopt"><span class="tag">changed</span>I think [topic] ${hl('has / have')} changed ${hl('a lot')} / ${hl('a little')}. I ${hl('used to')} [verb] … , but now I’ve ${hl('[past participle]')} … .</div><div class="bopt"><span class="tag">no change</span>I don’t think [topic] ${hl('has / have')} changed. I ${hl('still')} [verb] … .</div>`;
+/* the model: template + two examples (topics that are NOT on the list) */
+const MODEL = `<div class="tmpl"><div class="lab">Template</div>
+  ${L('A', `How ${hl('has / have')} [topic] ${hl('changed')} in the last ten years?`)}
+  ${L('B', BOPT)}
+  ${L('A', `Really? [follow-up question]`)}
+  ${L('B', `[answer]`)}</div>
+  <div class="lab" style="margin-top:12px">Example 1 · a lot</div>
+  ${L('A', `How ${hl('has')} your English ${hl('changed')} in the last ten years?`)}
+  ${L('B', `I think it ${hl('has')} changed ${hl('a lot')}. I ${hl('used to')} hate English, but now I’ve ${hl('started')} watching English videos.`)}
+  ${L('A', `Really? What kind of videos have you started watching?`)}
+  ${L('B', `I’ve started watching videos about games.`)}
+  <div class="lab" style="margin-top:12px">Example 2 · no change</div>
+  ${L('A', `How ${hl('has')} your breakfast ${hl('changed')} in the last ten years?`)}
+  ${L('B', `I don’t think it ${hl('has')} changed. I ${hl('still')} eat rice and miso soup every day.`)}
+  ${L('A', `Really? What is your favorite breakfast?`)}
+  ${L('B', `I love rice with a fried egg.`)}
+  <div class="swap">Then swap: Student B asks, Student A answers.</div>`;
+
+/* home */
+function pickRole(r){
+  role = r; round = 0; part = 0; placed = Array(TOPICS.length).fill(null); sel = null; rec = {};
+  $('sPill').textContent = $('mPill').textContent = $('fPill').textContent = 'Student ' + r;
+  drawSort(); show('screen-sort');
+}
+function goHome(){ role = null; show('screen-home'); }
+
+/* sort: tap a topic, then tap a box */
+function chipEl(i, ro, bi){
+  const t = TOPICS[i], b = document.createElement('button'); b.type = 'button';
+  b.className = 'tc' + (sel === i ? ' sel' : '') + (ro ? ' ro' : '');
+  b.innerHTML = `<span class="e">${t.e}</span><span>${cap(t.t)}</span>`;
+  if (!ro) b.addEventListener('click', e => { e.stopPropagation();
+    if (sel !== null && sel !== i && bi >= 0){ placed[sel] = bi; sel = null; }   /* tapping a topic inside a box = tapping that box */
+    else sel = (sel === i) ? null : i;
+    drawSort(); });
+  return b;
+}
+function drawSort(){
+  const pool = $('pool'); pool.innerHTML = '';
+  const loose = placed.map((p, i) => p === null ? i : -1).filter(i => i >= 0);
+  loose.forEach(i => pool.appendChild(chipEl(i, false, -1)));
+  if (!loose.length) pool.innerHTML = '<div class="hint">All sorted! ✓</div>';
+  pool.classList.toggle('hot', sel !== null && placed[sel] !== null);
+  $('boxes').innerHTML = '';
+  BOXES.forEach((bx, bi) => {
+    const d = document.createElement('div'); d.className = 'sbox ' + bx.cls + (sel !== null && placed[sel] !== bi ? ' hot' : '');
+    const inside = placed.map((p, i) => p === bi ? i : -1).filter(i => i >= 0);
+    d.innerHTML = `<h4>${bx.name}<small>${inside.length}</small></h4>`;
+    inside.forEach(i => d.appendChild(chipEl(i, false, bi)));
+    if (!inside.length){ const h = document.createElement('div'); h.className = 'hint'; h.textContent = sel !== null ? 'Tap here to put it in' : 'Empty'; d.appendChild(h); }
+    d.addEventListener('click', () => { if (sel === null) return; placed[sel] = bi; sel = null; drawSort(); });
+    $('boxes').appendChild(d);
+  });
+  pool.onclick = () => { if (sel !== null && placed[sel] !== null){ placed[sel] = null; sel = null; drawSort(); } };
+  const n = placed.filter(p => p !== null).length;
+  $('sCount').textContent = n + ' / ' + TOPICS.length + ' sorted';
+  $('sDone').disabled = n !== TOPICS.length;
+}
+$('sDone').addEventListener('click', () => { $('mCard').innerHTML = MODEL; show('screen-model'); });
+$('mStart').addEventListener('click', () => { round = 0; part = 0; $('model').open = true; $('modelLines').innerHTML = MODEL; show('screen-play'); render(); });
+
+/* talking rounds */
+function kind(){ return (role === 'A' ? ['ask', 'ans'] : ['ans', 'ask'])[part]; }
+function setNext(on){ stepDone = on; $('nextBtn').disabled = !on; }
+$('nextBtn').addEventListener('click', () => {
+  if (!stepDone) return;
+  if (part === 0) part = 1; else { part = 0; round++; if (round >= ROUNDS){ finish(); return; } }
+  if (round > 0 || part > 0) $('model').open = false;
+  render();
+});
+function header(){
+  $('rolePill').textContent = 'Student ' + role;
+  $('roundText').textContent = 'Round ' + (round + 1) + ' of ' + ROUNDS;
+  $('dots').innerHTML = Array.from({ length: ROUNDS }, (_, i) => `<span class="dot${i < round ? ' done' : ''}${i === round ? ' current' : ''}"></span>`).join('');
+}
+function render(){
+  setNext(false); header();
+  $('nextBtn').textContent = (round === ROUNDS - 1 && part === 1) ? 'Compare →' : 'Next →';
+  const k = kind(), stage = $('stage'), o = other(role), pl = 'Part ' + (part + 1) + ' of 2';
+
+  if (k === 'ask'){
+    const ti = (role === 'A' ? ORDER_A : ORDER_B)[round], t = TOPICS[ti];
+    stage.innerHTML = `<div class="step-head ask"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU ASK</div><div class="sub">Student ${o} answers</div></div>
+      <div class="card">
+        <p class="lab">Ask Student ${o} about</p>
+        <p class="cue">${t.e} ${cap(t.t)}</p>
+        <p class="instr" style="margin-bottom:6px">Ask: “How ${t.aux} … changed in the last ten years?”</p>
+        <button class="big-btn alt" id="showQ" type="button">Check my question</button><div id="qBox"></div>
+        <p class="instr" style="margin-top:16px">Listen. Where does Student ${o} put it?</p>
+        <div class="choice3" id="choice">${BOXES.map((b, i) => `<button type="button" data-b="${i}">${b.name}</button>`).join('')}</div>
+        <div id="after"></div>
+      </div>`;
+    $('showQ').addEventListener('click', () => { $('qBox').innerHTML = `<div class="say-box" style="margin-top:10px"><small>You can say</small>${qOf(t)}</div>`; $('showQ').style.display = 'none'; });
+    document.querySelectorAll('#choice button').forEach(btn => btn.addEventListener('click', () => {
+      const b = +btn.dataset.b; rec[ti] = b; btn.classList.add('picked'); $('choice').classList.add('locked');
+      const mine = placed[ti], same = (mine === b), ex = round < 3;
+      const fu = ex ? (b === 2 ? t.fuS : t.fuC) : (b === 2 ? STEMS_S : STEMS_C);
+      $('after').innerHTML = `<p class="instr" style="margin-top:14px">${same ? '<span class="tick y">✓ You agree!</span> You both put it in “' + BOXES[b].name + '”.' : '<span class="tick n">✗ Different!</span> You put it in “' + BOXES[mine].name + '”.'}</p>
+        <div class="say-box"><small>${ex ? 'Ask a follow-up. For example' : 'Ask a follow-up. Use a stem'}</small>${fu.map(q => `<div class="react" style="font-size:21px">${q}</div>`).join('')}</div>
+        <button class="big-btn" id="done" type="button">We talked ✓</button>`;
+      $('done').addEventListener('click', () => { $('done').disabled = true; setNext(true); });
+    }));
+    return;
+  }
+
+  /* answer */
+  stage.innerHTML = `<div class="step-head ans"><div class="sn">${pl}</div><div class="st display">STUDENT ${role}: YOU ANSWER</div><div class="sub">Student ${o} asks</div></div>
+    <div class="card">
+      <p class="instr">You are <b>Student ${role}</b>. Student ${o} is asking about <b>your</b> topics. <span class="hl">Listen</span>, find the topic, and answer.</p>
+      <div id="myBoard"></div>
+      <div class="say-box" style="margin-top:12px"><div class="lab" style="margin:0 0 2px">What to say</div>
+        ${L(o, `How ${hl('has / have')} [topic] ${hl('changed')} in the last ten years?`)}
+        ${L(role, BOPT)}
+        ${L(o, `Really? [follow-up question]`)}
+        ${L(role, `[answer]`)}</div>
+      <button class="big-btn" id="done" type="button" style="margin-top:12px">I answered ✓</button>
+    </div>`;
+  $('myBoard').innerHTML = BOXES.map((bx, bi) => `<div class="sbox ${bx.cls}" style="min-height:0;margin-bottom:8px"><h4>${bx.name}</h4><div class="rd" id="rd${bi}"></div></div>`).join('');
+  placed.forEach((p, i) => { if (p !== null) $('rd' + p).appendChild(chipEl(i, true)); });
+  $('done').addEventListener('click', () => { $('done').disabled = true; setNext(true); });
+}
+
+/* compare */
+function finish(){
+  const mine = (role === 'A' ? ORDER_A : ORDER_B);
+  let ticks = 0, firstSame = null, firstDiff = null;
+  $('rtab').innerHTML = mine.map(ti => {
+    const t = TOPICS[ti], a = placed[ti], b = rec[ti], same = a === b;
+    if (same){ ticks++; if (firstSame === null) firstSame = ti; } else if (firstDiff === null) firstDiff = ti;
+    return `<div class="rrow"><div class="tp">${t.e} ${cap(t.t)}</div><div class="cmp"><span>You: <b>${BOXES[a].short}</b></span><span>Partner: <b>${BOXES[b].short}</b></span>${same ? '<span class="tick y">✓</span>' : '<span class="tick n">✗</span>'}</div></div>`;
+  }).join('');
+  $('fCount').textContent = ticks + ' / ' + ROUNDS + ' ticks';
+  let tell = '';
+  const pr = t => t.aux === 'has' ? 'it' : 'they';
+  const theirs = (t, b) => b === 2 ? `${pr(t)} ${t.aux === 'has' ? 'hasn’t' : 'haven’t'} changed` : `${pr(t)} ${t.aux} changed ${BOXES[b].short}`;
+  if (firstSame !== null){ const t = TOPICS[firstSame]; tell += `We both think ${said(t, placed[firstSame], true)}. `; }
+  if (firstDiff !== null){ const t = TOPICS[firstDiff]; tell += `I think ${said(t, placed[firstDiff])}, but my partner thinks ${theirs(t, rec[firstDiff])}.`; }
+  $('tellEx').innerHTML = tell || 'Say one sentence about a topic you agree on.';
+  show('screen-finish');
+}
+$('pickA').addEventListener('click', () => pickRole('A'));
+$('pickB').addEventListener('click', () => pickRole('B'));
+['sSwitch','mSwitch','fSwitch','switchBtn','homeBtn'].forEach(id => $(id).addEventListener('click', goHome));
+$('againBtn').addEventListener('click', () => pickRole(role));
+</script>
+</body>
+</html>
