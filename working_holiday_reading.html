@@ -998,23 +998,36 @@ function logToSheets(clozeScore, clozeMax, headScore, headMax, quizScore, quizMa
     response: detail
   });
 
-  const form = document.createElement('form');
-  form.method = 'POST'; form.action = SHEET_URL; form.target = 'hidden_iframe'; form.style.display = 'none';
-  const input = document.createElement('input');
-  input.type = 'hidden'; input.name = 'data'; input.value = payload;
-  form.appendChild(input);
-  const iframe = document.createElement('iframe');
-  iframe.name = 'hidden_iframe'; iframe.style.display = 'none';
-  iframe.onload = () => { status.textContent = 'Saved to the gradebook.'; };
-  document.body.appendChild(iframe);
-  document.body.appendChild(form);
-  form.submit();
-  setTimeout(() => {
-    if (status.textContent.indexOf('Saving') === 0) status.textContent = 'Saved to the gradebook.';
-  }, 3000);
+  keepPending(payload);
+  sendScore(payload, 1);
+}
+
+// Phones: a hidden form + iframe often fails there (in-app browsers, several Google accounts),
+// so the score is sent with fetch. A copy waits in the phone until the gradebook gets it.
+const PENDING_KEY = LS_KEY + '_unsent';
+function keepPending(p) { try { localStorage.setItem(PENDING_KEY, p); } catch (e) {} }
+function dropPending() { try { localStorage.removeItem(PENDING_KEY); } catch (e) {} }
+function sendScore(payload, attempt) {
+  const status = document.getElementById('sheetStatus');
+  status.textContent = attempt > 1 ? 'Trying again…' : 'Saving to the gradebook...';
+  fetch(SHEET_URL, {
+    method: 'POST', mode: 'no-cors', credentials: 'omit',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'data=' + encodeURIComponent(payload)
+  }).then(() => {
+    dropPending();
+    status.textContent = 'Saved to the gradebook. ✓';
+  }).catch(() => {
+    if (attempt < 3) { setTimeout(() => sendScore(payload, attempt + 1), 1500 * attempt); return; }
+    status.innerHTML = 'Not saved yet. Check your internet, then tap the button. ' +
+      '<button type="button" class="btn btn-primary" style="margin-top:8px" id="retrySend">Send my score again</button>';
+    document.getElementById('retrySend').onclick = () => sendScore(payload, 1);
+  });
 }
 
 window.addEventListener('load', () => {
+  let unsent = null; try { unsent = localStorage.getItem(PENDING_KEY); } catch (e) {}
+  if (unsent && SHEET_URL && SHEET_URL !== 'PASTE_URL_HERE') fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(unsent) }).then(dropPending).catch(() => {});
   const state = loadState();
   if (state && state.currentScreen > 1) restoreState(state);
 });
