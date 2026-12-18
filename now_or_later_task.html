@@ -111,7 +111,9 @@
   @keyframes drop { from { opacity:0; transform:translateY(-8px) scale(.95); } }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .chip { background:#fff; border:1.5px solid var(--ink); border-radius:14px; padding:7px 11px; font-size:.8rem; font-weight:600; text-align:left; line-height:1.35; }
-  .chip.used { opacity:.25; border-color:var(--rule); }
+  .chip.used { opacity:.45; border-color:var(--rule); }
+  .chip.used::before { content:'✓ '; color:var(--ok); }
+  .undo-hint { font-size:.72rem; color:var(--muted); margin-top:6px; }
   .chip.fake { border-color:var(--bad); color:var(--bad); background:var(--bad-soft); opacity:.6; text-decoration:line-through; }
   .msg { font-size:.78rem; font-weight:700; min-height:1.2em; margin-top:6px; }
   .msg.bad { color:var(--bad); } .msg.good { color:var(--ok); }
@@ -238,7 +240,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// Firebase: same project as your other class games. Groups live under /prize-trip/<CODE>.
+// Firebase: same project as your other class games. Groups live under /now-or-later/<CODE>.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBrsLESE52ZBtE6iXPyO-DU3UstKfcxX48",
   authDomain: "frequency-adverbs.firebaseapp.com",
@@ -289,13 +291,13 @@ const JPN = { pay:210000, home:30000, food:45000, other:15000 };
 
 const ROLES4 = {
   A:{ name:'Leader', job:'Ask everyone. Hold the votes.' },
-  B:{ name:'Note-taker', job:'Tap the points in the T-chart.' },
+  B:{ name:'Note-taker', job:'Check the T-chart. Read it back to the group.' },
   C:{ name:'Compromise maker', job:'After a split vote, find a middle way.' },
   D:{ name:'Budget keeper', job:'Check the money.' },
 };
 const ROLES3 = {
   A:{ name:'Leader', job:'Ask everyone. Hold the votes. Find a middle way.' },
-  B:{ name:'Note-taker', job:'Tap the points in the T-chart.' },
+  B:{ name:'Note-taker', job:'Check the T-chart. Read it back to the group.' },
   C:{ name:'Budget keeper', job:'Check the money.' },
 };
 const CARDS4 = {
@@ -315,7 +317,7 @@ let st = { screen:1, size:null, me:null, code:'', tick:{}, local:{}, pid:'p' + M
 let UI = { mode:'', err:'', busy:false };
 let S = {};          // shared group state (Firebase or local)
 let ref = null, live = false;
-const sh = () => ({ notes:S.notes||{}, fakes:S.fakes||{}, rep:S.rep||{}, members:S.members||{}, bs:S.bs||{}, choice:S.choice||null });
+const sh = () => ({ notes:S.notes||{}, fakes:S.fakes||{}, rep:S.rep||{}, members:S.members||{}, bs:S.bs||{}, choice:S.choice||null, read:S.read||{} });
 function setS(path, val) {
   if (ref) { ref.child(path).set(val); return; }
   const parts = path.split('/'); let o = S;
@@ -459,14 +461,12 @@ function b2() {}
 function b3() {
   const c = cards()[st.me];
   const order = Object.keys(roles()).join(', ');
-  $('i3').innerHTML = st.me === noteRole
-    ? `Read your card when it’s your turn (${order}). Then tap the button to add your points. When your friends talk, <b>tap what you hear</b>.`
-    : `Read your card to your group when the leader asks you. Order: ${order}. 🔒 Don’t show your phone!`;
+  $('i3').innerHTML = `Take turns: ${order}. Read your card aloud, then tap <b>I read my card</b>. Your points go into everyone’s T-chart. 🔒 Don’t show your phone!`;
   let body = c.pts.map(p => `<div class="pt">${PTS[p][0].split(' ')[0]} ${LONG[p]}</div>`).join('');
   if (c.money) body += `<div class="pt">🇦🇺 In Australia, she gets about ${yen(AUS.pay)} a month (part-time, 25 hours a week).</div><div class="pt">🇯🇵 In Japan, she gets about ${yen(JPN.pay)} a month (after tax).</div>`;
-  $('card').innerHTML = `<div class="card"><div class="card-head ${c.cls}">${c.title}<small>Student ${st.me}</small></div><div class="card-body">${body}<div class="say"><b>Say this</b>${c.say}</div>${st.me === noteRole ? myPtsBtn(c) : ''}</div></div>`;
+  $('card').innerHTML = `<div class="card"><div class="card-head ${c.cls}">${c.title}<small>Student ${st.me}</small></div><div class="card-body">${body}<div class="say"><b>Say this</b>${c.say}</div>${readBtn()}</div></div>`;
   $('conv3').innerHTML = convHTML('How to share', shareLines());
-  bNotes(st.me === noteRole);
+  bNotes(false);
 }
 function shareLines() {
   const bk = budgetRole(), L = [];
@@ -499,7 +499,7 @@ function board(where) {
   const el = $(where); if (!el) return;
   const open = st.boardOpen !== false;
   el.innerHTML = `<details class="board" ${open ? 'open' : ''} ontoggle="st.boardOpen=this.open;save()"><summary>📋 Our notes (everyone sees this)</summary>
-    <div class="tsub" style="padding:6px 0 4px">T-chart (from <span class="badge LB">B</span>)</div>${tchartHTML()}
+    <div class="tsub" style="padding:6px 0 4px">T-chart</div>${tchartHTML()}
     ${st.me === budgetRole() && st.screen === 4 ? '' : `<div class="tsub" style="padding:10px 0 4px">Money (from <span class="badge L${budgetRole()}">${budgetRole()}</span>)</div>${worksheet(false)}`}</details>`;
 }
 function bNotes(canTap) {
@@ -508,25 +508,35 @@ function bNotes(canTap) {
   const all = Object.keys(PTS).map(k => ['p', k]).concat(FAKES.map((f, i) => ['f', i]));
   const seed = all.map((x, i) => [((i * 7919) % 19), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   $('notes').innerHTML = `<div class="h2">T-chart</div>${tchartHTML()}
-    ${canTap ? '' : '<p style="font-size:.74rem;color:var(--muted);margin-top:6px">The note-taker fills in the T-chart. It appears on everyone’s phone.</p>'}
+    ${canTap ? '' : '<p style="font-size:.74rem;color:var(--muted);margin-top:6px">Points appear here when each person reads their card.</p>'}
     ${canTap ? `<div class="chips">${seed.map(([t, k]) => t === 'p'
-      ? `<button type="button" class="chip${used.has(k) ? ' used' : ''}" ${used.has(k) ? 'disabled' : ''} onclick="note('${k}')">${PTS[k][0]}</button>`
-      : `<button type="button" class="chip${fk.has(k) ? ' fake' : ''}" ${fk.has(k) ? 'disabled' : ''} onclick="fake(${k})">${FAKES[k]}</button>`).join('')}</div>
+      ? `<button type="button" class="chip${used.has(k) ? ' used' : ''}" onclick="note('${k}')">${PTS[k][0]}</button>`
+      : `<button type="button" class="chip${fk.has(k) ? ' fake' : ''}" onclick="fake(${k})">${FAKES[k]}</button>`).join('')}</div>
+    <p class="undo-hint">Tapped the wrong one? Tap it again to take it off.</p>
     <div class="msg" id="nmsg">${lastMsg}</div>` : ''}`;
 }
 let lastMsg = '';
-function myPtsBtn(c) {
-  const done = (c.pts || []).every(k => sh().notes[k]);
-  return done ? `<p class="codeok" style="margin-top:8px">✓ Your points are in the T-chart.</p>`
-    : `<button type="button" class="btn" style="margin-top:10px" onclick="addMine()">I read my card. Add my points to the T-chart.</button>`;
+// Students share in order (A, B, C…). Each one reads aloud, then taps the button: their points go into the T-chart.
+function readBtn() {
+  const order = Object.keys(roles()), i = order.indexOf(st.me), R = sh().read;
+  if (R[st.me]) return `<p class="codeok" style="margin-top:8px">✓ Done. Now listen to your group.</p>`;
+  const prev = order.slice(0, i).find(k => !R[k]);
+  if (prev) return `<button type="button" class="btn" style="margin-top:10px" disabled>Wait: ${prev} reads first.</button>`;
+  return `<button type="button" class="btn" style="margin-top:10px" onclick="readCard()">I read my card</button>`;
 }
-function addMine() {
-  cards()[noteRole].pts.forEach((k, i) => { if (!sh().notes[k]) setS('notes/' + k, Date.now() + i); });
-  lastMsg = '<span style="color:var(--ok)">✓ Your points are in. Now listen to your group.</span>';
-  if (!ref) b3();
+function readCard() {
+  const t = Date.now();
+  (cards()[st.me].pts || []).forEach((k, i) => { if (!sh().notes[k]) setS('notes/' + k, t + i); });
+  setS('read/' + st.me, t);
 }
-function note(k) { lastMsg = '<span style="color:var(--ok)">✓ Added. Check: “So, you mean…?”</span>'; setS('notes/' + k, Date.now()); }
-function fake(i) { lastMsg = '<span style="color:var(--bad)">✗ Nobody said that! Listen again.</span>'; setS('fakes/' + i, true); }
+function note(k) {
+  if (sh().notes[k]) { lastMsg = '<span style="color:var(--muted)">Taken off the T-chart.</span>'; setS('notes/' + k, null); return; }
+  lastMsg = '<span style="color:var(--ok)">✓ Added. Check: “So, you mean…?”</span>'; setS('notes/' + k, Date.now());
+}
+function fake(i) {
+  if (sh().fakes[i]) { lastMsg = ''; setS('fakes/' + i, null); return; }
+  lastMsg = '<span style="color:var(--bad)">✗ Nobody said that! Listen again.</span>'; setS('fakes/' + i, true);
+}
 
 // ── Money worksheet: the budget keeper does the maths ──────────
 function expected() {
